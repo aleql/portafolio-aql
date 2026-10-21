@@ -132,6 +132,7 @@ function Creatures({ maze, progress }: { maze: Maze; progress: MutableRefObject<
 // writes clip-space directly, so the quad ignores the camera entirely.
 const BATTLE_PALETTES: Record<string, string[]> = {
   'claws-cue-balls': ['#22185e', '#6a46c8', '#f08a3c', '#f6e6c4'],
+  'rock-goblin': ['#1d2a1a', '#4f7a3a', '#d9a441', '#f3ead0'],
   'bit-heroes-quest': ['#1b2a5a', '#3f8fd0', '#f2c14e', '#fff3d6'],
   'eye-search': ['#2a1440', '#b04a8f', '#7fd1c1', '#f5ead0'],
 };

@@ -1,0 +1,472 @@
+/* Static pages (CV view, game pages) in the clay maze style. Builds on the
+   variables and .mz-box / .mz-stat / .mz-commands pieces from maze.css. */
+
+.cp-root {
+  min-height: 100vh;
+  color: var(--mz-white);
+  font-family: var(--mz-serif);
+  padding: 0 24px 64px;
+  /* Faint brickwork so the page reads as the same dungeon. */
+  background-color: var(--mz-navy-deep);
+  background-image:
+    linear-gradient(rgba(141, 144, 224, 0.07) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(141, 144, 224, 0.07) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(141, 144, 224, 0.07) 2px, transparent 2px);
+  background-size: 120px 48px, 120px 96px, 120px 96px;
+  background-position: 0 0, 0 0, 60px 48px;
+}
+
+.cp-root a {
+  color: inherit;
+}
+
+.cp-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 0;
+}
+
+.cp-topbar a,
+.cp-pager a,
+.cp-footer a {
+  padding: 4px 14px 6px;
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.cp-topbar a:hover,
+.cp-pager a:hover,
+.cp-footer a:hover {
+  color: var(--mz-cream);
+}
+
+.cp-hero {
+  max-width: 1100px;
+  margin: 24px auto 40px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.cp-status {
+  font-style: italic;
+  font-size: 18px;
+  color: var(--mz-cream);
+}
+
+.cp-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(38px, 6vw, 76px);
+  line-height: 1.05;
+  background: var(--mz-navy);
+  border: 2px solid var(--mz-lav);
+  box-shadow: 6px 6px 0 #070718;
+  padding: 10px 28px 14px;
+}
+
+.cp-pitch {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.45;
+  color: var(--mz-cream);
+}
+
+.cp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cp-facts .mz-stat {
+  text-align: left;
+  max-width: 300px;
+}
+
+.cp-links {
+  margin-top: 6px;
+}
+
+.cp-media {
+  max-width: 980px;
+  margin: 0 auto 48px;
+}
+
+.cp-frame {
+  border: 6px solid var(--mz-white);
+  outline: 3px solid #070718;
+  box-shadow: 10px 10px 0 rgba(7, 7, 24, 0.7);
+  background: #070718;
+}
+
+.cp-frame img,
+.cp-frame video {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+}
+
+.cp-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.cp-thumbs button {
+  width: 120px;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 3px solid var(--mz-lav);
+  background: #070718;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.cp-thumbs button.active,
+.cp-thumbs button:hover {
+  opacity: 1;
+  border-color: var(--mz-white);
+}
+
+.cp-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cp-section {
+  max-width: 1100px;
+  margin: 0 auto 44px;
+}
+
+/* Section headings use the battle banner bar. */
+.cp-banner {
+  width: min(560px, 100%);
+  margin: 0 auto 18px;
+  text-align: center;
+  font-weight: 400;
+  font-size: 26px;
+  padding: 4px 16px 6px;
+  background: var(--mz-navy);
+  border: 2px solid var(--mz-lav);
+  box-shadow: 4px 4px 0 #070718;
+}
+
+.cp-text {
+  padding: 18px 24px 20px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.cp-text p {
+  margin: 0 0 12px;
+}
+
+.cp-text p:last-child {
+  margin-bottom: 0;
+}
+
+.cp-output {
+  color: var(--mz-cream);
+}
+
+.cp-output .mz-speaker {
+  margin: 0 8px 0 0;
+}
+
+.cp-list {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.cp-list li {
+  margin-bottom: 6px;
+}
+
+ul.mz-box.cp-list {
+  padding-left: 44px;
+}
+
+.cp-list-cream {
+  color: var(--mz-cream);
+  font-size: 16px;
+}
+
+.cp-intro {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--mz-cream);
+}
+
+/* Core loop: numbered steps that wrap like a flow diagram. */
+.cp-loop {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  counter-reset: none;
+}
+
+.cp-loop li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.cp-loop li:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translate(50%, -50%);
+  color: var(--mz-cream);
+  font-size: 20px;
+}
+
+.cp-step-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--mz-lav);
+}
+
+.cp-step-title {
+  font-size: 21px;
+}
+
+.cp-step-detail {
+  font-size: 15px;
+  color: var(--mz-cream);
+  line-height: 1.35;
+}
+
+.cp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.cp-card {
+  padding: 14px 18px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cp-card h3 {
+  margin: 0 0 6px;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.cp-card p {
+  margin: 0 0 8px;
+}
+
+.cp-card-link {
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+
+.cp-card-link:hover {
+  transform: translate(-2px, -2px);
+}
+
+.cp-sys-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--mz-lav);
+  margin-right: 6px;
+}
+
+.cp-sys-img {
+  width: 100%;
+  margin: 4px 0 10px;
+  border: 3px solid var(--mz-white);
+}
+
+.cp-focus {
+  font-size: 14px;
+  color: var(--mz-cream);
+}
+
+.cp-focus span {
+  display: block;
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mz-lav);
+}
+
+.cp-credits {
+  max-width: 1100px;
+  margin: 0 auto 28px;
+  text-align: center;
+  font-style: italic;
+  color: var(--mz-cream);
+}
+
+.cp-pager,
+.cp-footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cp-footer span {
+  color: var(--mz-lav);
+  font-size: 14px;
+}
+
+/* CV view: game cards. */
+.cp-game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.cp-game-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+
+.cp-game-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 #070718;
+}
+
+.cp-game-img {
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 2px solid var(--mz-lav);
+}
+
+.cp-game-body {
+  padding: 12px 16px 16px;
+}
+
+.cp-game-body h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 24px;
+}
+
+.cp-game-sub {
+  font-style: italic;
+  color: var(--mz-cream);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.cp-game-body p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cp-game-meta {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--mz-lav);
+  text-transform: uppercase;
+}
+
+/* CV view: experience. */
+.cp-timeline {
+  display: grid;
+  gap: 14px;
+}
+
+.cp-job {
+  padding: 14px 20px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cp-job-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.cp-job h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.cp-job-company {
+  color: var(--mz-cream);
+  font-style: italic;
+}
+
+.cp-job-when {
+  text-align: right;
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cp-job-where {
+  color: var(--mz-lav);
+  font-weight: 500;
+}
+
+.cp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cp-pill {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px 3px;
+  background: var(--mz-navy-deep);
+  border: 1px solid var(--mz-lav);
+  color: var(--mz-white);
+}
+
+.cp-honors {
+  color: var(--mz-cream);
+  font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .cp-root { padding: 0 14px 48px; }
+  .cp-loop li:not(:last-child)::after { display: none; }
+  .cp-job-head { flex-direction: column; gap: 4px; }
+  .cp-job-when { text-align: left; }
+  .cp-game-grid { grid-template-columns: 1fr; }
+}

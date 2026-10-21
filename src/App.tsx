@@ -1,19 +1,29 @@
-import { HashRouter, Routes, Route } from 'react-router-dom';
-import MazePage from './pages/MazePage';
-import HomePage from './pages/HomePage';
-import ProjectDetailPage from './pages/ProjectDetailPage';
-import GameCVPage from './pages/GameCVPage';
+import { lazy, Suspense } from 'react';
+import { HashRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+
+// Split per page so the CV and game pages don't download three.js.
+const MazePage = lazy(() => import('./pages/MazePage'));
+const CvPage = lazy(() => import('./pages/CvPage'));
+const GamePage = lazy(() => import('./pages/GamePage'));
+
+// Old links (#/project/<slug>) from the previous site.
+function LegacyProjectRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/game/${slug}`} replace />;
+}
 
 function App() {
   return (
     <HashRouter>
-      <Routes>
-        <Route path="/" element={<MazePage />} />
-        {/* Previous RA2 console site, kept reachable while the maze is built out. */}
-        <Route path="/classic" element={<HomePage />} />
-        <Route path="/project/:slug" element={<ProjectDetailPage />} />
-        <Route path="/aleql-gamedev" element={<GameCVPage />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<MazePage />} />
+          <Route path="/cv" element={<CvPage />} />
+          <Route path="/game/:slug" element={<GamePage />} />
+          <Route path="/project/:slug" element={<LegacyProjectRedirect />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </HashRouter>
   );
 }

@@ -68,12 +68,14 @@ export const ROUTE: Token[] = [
   'F', 'F', 'L', 'F', 'F', 'F',
   { branch: 'L', len: 2 },
   'F',
-  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 4 },
+  { stop: 'enc-goblin', kind: 'encounter', slug: 'rock-goblin', dwell: 4 },
   'F', 'F', 'R', 'F', 'F', 'F',
-  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 4 },
+  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 4 },
   'F', 'F', 'L', 'F',
   { branch: 'R', len: 2 },
   'F', 'F',
+  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 4 },
+  'F', 'F', 'R', 'F', 'F',
   { stop: 'exit', kind: 'exit', dwell: 3 },
 ];
 

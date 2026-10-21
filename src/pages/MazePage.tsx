@@ -48,7 +48,7 @@ export default function MazePage() {
 
   return (
     <div className="mz-root">
-      <a className="mz-skip" href="#/classic">Skip the maze</a>
+      <a className="mz-skip" href="#/cv">Skip the maze</a>
       <div className="mz-canvas">
         <Canvas
           dpr={dpr}

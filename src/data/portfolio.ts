@@ -143,8 +143,7 @@ export const experiences: Experience[] = [
       "Built performance-sensitive backend systems and automation pipelines for AI-powered web applications",
       "Designed optimization workflows using FAISS semantic search and Gemini-based LLM tooling",
       "Created testing infrastructure for automated code and asset transformation pipelines",
-      "Developed Python and React services deployed through CI/CD pipelines on Google Cloud Platform",
-      "Transferable game relevance: scalable backend architecture, tooling, automation, and performance profiling"
+      "Developed Python and React services deployed through CI/CD pipelines on Google Cloud Platform"
     ],
     technologies: ["Python", "Node.js", "MySQL", "AWS (EC2, DynamoDB, Lambda, S3)", "LLM integration libraries (Aider, claude-code, gemini-cli)", "GCP (Gemini, Vertex AI)", "BigQuery", "React"]
   },
@@ -157,8 +156,7 @@ export const experiences: Experience[] = [
       "Developed and maintained the Multi-Dimensional Viewer (MDV), a platform for analyzing, annotating, and sharing multi-dimensional biological data",
       "Designed and implemented full-stack architecture using React, TypeScript, Node.js, Python, Flask, Apache Kafka, and PostgreSQL",
       "Collaborated with researchers across the Medical Sciences Division to implement computational methods for biological data analysis",
-      "Improved application performance and user experience through optimized data ingestion and visualization pipelines",
-      "Transferable game relevance: real-time visualization, complex UI systems, and researcher/user-facing tool workflows"
+      "Improved application performance and user experience through optimized data ingestion and visualization pipelines"
     ],
     technologies: ["React", "TypeScript", "Node.js", "Python", "Flask", "Apache Kafka", "PostgreSQL", "Polars", "Dask", "Celery"]
   },
@@ -312,29 +310,29 @@ export const projects: Project[] = [
   {
     title: "Claws & Cue Balls",
     slug: "claws-cue-balls",
-    subtitle: "Unreal Roguelike Billiards Prototype",
-    description: "In-development roguelike billiards game built around physics-based shots, procedural table layouts, run modifiers, and strategic resource decisions.",
-    fullDescription: "Claws & Cue Balls combines billiards precision with roguelike run structure. The prototype explores procedural table layouts, trick-shot possibilities, environmental hazards, and progression modifiers that change shot planning between runs.",
+    subtitle: "Unreal Billiards Roguelite",
+    description: "Billiards roguelite where cards bend the physics of each shot. Runs of tables with score targets, hazards and boss tables that change the rules.",
+    fullDescription: "Claws & Cue Balls combines billiards precision with a roguelite run structure. Each table has a score target and limited shots, cards modify how balls behave, and boss tables change the rules of the table itself.",
     details: [
-      "Built physics-based billiards mechanics and table-state logic",
-      "Implemented procedural table layout rules with obstacles and run variation",
-      "Designed roguelike progression modifiers that change shot planning and resource decisions",
-      "Created Unreal Engine gameplay systems using C++ and Blueprint",
-      "Prepared visual material for portfolio review while development continues"
+      "Game design of the run structure: tables, score targets, limited shots, rewards and boss tables",
+      "Level design of table layouts, obstacles and hazards",
+      "Physics-based billiards mechanics and table-state logic",
+      "Unreal Engine gameplay systems in C++ and Blueprint"
     ],
-    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
+    role: ["Game Designer", "Level Designer", "Gameplay Programmer"],
     technologies: ["Unreal Engine 5", "C++", "Blueprint", "Physics Systems"],
+    liveUrl: "https://valelizu.itch.io/claws-and-cue-balls",
     featured: true,
     images: [
       "/portafolio-aql/projects/claws-cue-balls/gallery-1.png",
       "/portafolio-aql/projects/claws-cue-balls/gallery-2.png"
     ],
     highlights: [
-      "Physics-first gameplay prototype",
-      "Procedural layouts and run modifiers",
-      "Clear systems-design fit for gameplay programming internships"
+      "Playable demo on itch.io",
+      "Table and boss level design",
+      "Physics-first gameplay systems"
     ],
-    duration: "2025 - 2026 (In Development)"
+    duration: "2025 - 2026"
   },
   {
     title: "COANIQUEM Rehabilitation Games",
@@ -412,41 +410,42 @@ export const projects: Project[] = [
     highlights: [
       "Mechanics-first educational design",
       "Unity mobile serious game development",
-      "Public project with screenshots and external reference"
+      "Public University of Chile project"
     ],
     duration: "2017"
   },
   {
-    title: "Rock & Goblin",
+    title: "Goblin TD",
     slug: "rock-goblin",
-    subtitle: "Unity Tower Defense Systems Prototype",
-    description: "In-development Unity tower defense prototype with mineral-based combat, resource extraction, tower crafting, and worker AI systems.",
-    fullDescription: "Rock & Goblin explores tower defense through a resource-driven combat system where minerals interact differently with enemy types. The prototype focuses on resource allocation, tower construction, and autonomous worker behavior.",
+    subtitle: "Unity Resource-Driven Tower Defense",
+    description: "Tower defense where goblins mine, farm and build between waves, and the minerals they dig decide what the towers can stop. Three playable levels.",
+    fullDescription: "Goblin TD (working title Rock & Goblin) is a tower defense built by a 4-person team at Universidad Europea de Madrid. Minerals interact differently with enemy types, so the economy and the defense are the same decision.",
     details: [
-      "Designed a mineral effectiveness system for enemy counterplay",
-      "Built resource extraction and tower crafting loops",
-      "Prototyped worker AI behaviors for mining and logistics",
-      "Created a systems-focused Unity/C# prototype suitable for further code-sample extraction"
+      "Game design of the mineral effectiveness system and resource tiers",
+      "Level design of three levels: waves, enemy roster and available techs",
+      "Tech tree and difficulty progression",
+      "Resource extraction, production and tower crafting in C#"
     ],
-    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
-    technologies: ["Unity 6", "C#", "AI Behavior", "Resource Systems"],
-    featured: false,
+    role: ["Game Designer", "Level Designer", "Gameplay Programmer"],
+    technologies: ["Unity 6", "C#", "URP", "WebGL"],
+    liveUrl: "https://valelizu.itch.io/goblin-td",
+    featured: true,
     images: [
       "/portafolio-aql/projects/rock-goblin/gallery-1.png"
     ],
     highlights: [
+      "Playable Windows and WebGL prototype",
       "Mineral-based combat effectiveness system",
-      "Resource management and tower defense fusion",
-      "Worker AI and logistics prototype"
+      "Three-level difficulty progression"
     ],
-    duration: "2025 - 2027 (In Development)"
+    duration: "2025 - 2026"
   },
   {
     title: "Multi-Dimensional Viewer (MDV)",
     slug: "mdv",
     subtitle: "Interactive Scientific Visualization Tool",
-    description: "Complex interactive visualization platform with 3D views, large data workflows, and performance-sensitive UI systems. Included as transferable technical evidence.",
-    fullDescription: "MDV is a comprehensive tool developed at the University of Oxford for analyzing, annotating and sharing multi-dimensional biological data. It is included here as evidence of UI engineering, visualization, and performance work that transfers to game tooling and technical UI roles.",
+    description: "Interactive visualization platform for multi-dimensional biological data, with 3D views, linked charts and large-data workflows.",
+    fullDescription: "MDV is a comprehensive tool developed at the University of Oxford for analyzing, annotating and sharing multi-dimensional biological data. Work focused on interactive UI, 3D visualization and data pipeline performance.",
     details: [
       "Built complex interactive UI systems with React and TypeScript",
       "Supported 3D visualizations, linked views, and multi-screen workflows",
@@ -465,7 +464,7 @@ export const projects: Project[] = [
     highlights: [
       "Interactive 3D visualization",
       "Performance-sensitive UI workflows",
-      "Relevant to game tools and technical UI work"
+      "Large-data pipeline optimization"
     ],
     duration: "2024 - 2025"
   },
@@ -473,8 +472,8 @@ export const projects: Project[] = [
     title: "ALeRCE",
     slug: "alerce",
     subtitle: "High-Throughput Real-Time Data Platform",
-    description: "Real-time astronomical alert broker included as backend/live-services evidence for scalable systems, streaming architecture, and high-throughput processing.",
-    fullDescription: "ALeRCE processes astronomical events from the Zwicky Transient Facility and distributes classifications to the scientific community. It is included as supporting evidence for backend engineering, streaming systems, and scalable architecture.",
+    description: "Real-time astronomical alert broker processing the Zwicky Transient Facility stream with distributed, high-throughput pipelines.",
+    fullDescription: "ALeRCE processes astronomical events from the Zwicky Transient Facility and distributes classifications to the scientific community.",
     role: ["Backend Developer"],
     technologies: ["Python", "Node.js", "MongoDB", "Apache Kafka", "Apache Spark"],
     liveUrl: "https://alerce.science",
@@ -486,7 +485,7 @@ export const projects: Project[] = [
     highlights: [
       "Real-time high-throughput processing",
       "Distributed architecture",
-      "Transferable to game backend/live-service work"
+      "Streaming architecture"
     ],
     duration: "2018"
   },
@@ -495,7 +494,7 @@ export const projects: Project[] = [
     slug: "education-platform",
     subtitle: "Large-Scale Education Data Synchronization and Analytics",
     description: "Platform designed for analysis and synchronization of large-scale education data used in school management systems.",
-    fullDescription: "This education data platform handled real-time data synchronization, analytics, and reporting across multiple institutions. It remains hidden from the main portfolio to keep the application surface focused on game-related work.",
+    fullDescription: "This education data platform handled real-time data synchronization, analytics, and reporting across multiple institutions.",
     details: [
       "Scalable microservices architecture",
       "Supports thousands of concurrent users",

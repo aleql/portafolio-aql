@@ -8,6 +8,7 @@ export const STOP_LABELS: Record<string, string> = {
   entrance: 'Entrance',
   about: 'The Operator',
   'enc-claws': 'Claws & Cue Balls',
+  'enc-goblin': 'Goblin TD',
   'enc-bit': 'Bit Heroes Quest',
   'enc-eye': 'Eye-Search',
   exit: 'Exit · Contact',
@@ -60,7 +61,7 @@ function Encounter({ w, project }: { w: number; project: Project }) {
   const commands = [
     project.liveUrl && { label: 'PLAY', href: project.liveUrl, external: true },
     project.videoUrl && { label: 'WATCH', href: project.videoUrl, external: true },
-    { label: 'SYSTEMS', href: `#/project/${project.slug}`, external: false },
+    { label: 'SYSTEMS', href: `#/game/${project.slug}`, external: false },
     project.githubUrl && { label: 'CODE', href: project.githubUrl, external: true },
   ].filter(Boolean) as { label: string; href: string; external: boolean }[];
 
