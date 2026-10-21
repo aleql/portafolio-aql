@@ -302,6 +302,28 @@ html, body, #root { overflow-x: hidden; max-width: 100vw; width: 100%; }
 }
 @media (max-width: 860px) { .projects-grid { grid-template-columns: 1fr; } }
 
+.other-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.compact-project-card .photo {
+  min-height: 170px;
+}
+.compact-project-card .proj-title {
+  font-size: 18px;
+}
+.compact-project-card .proj-desc {
+  min-height: 84px;
+}
+@media (max-width: 1080px) {
+  .other-projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .other-projects-grid { grid-template-columns: 1fr; }
+  .compact-project-card .proj-desc { min-height: 0; }
+}
+
 .proj-tag {
   background: #0c0a06;
   color: var(--amber);

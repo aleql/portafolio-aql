@@ -4,7 +4,11 @@ import SectionHead from './common/SectionHead';
 export default function Experience() {
   return (
     <section id="experience" className="section">
-      <SectionHead tag="03 / Background LOG" title={<>EXPERIENCE <span className="amberpart"></span></>} subtitle="chronological, newest first" />
+      <SectionHead
+        tag="05 / BACKGROUND LOG"
+        title={<>EXPERIENCE <span className="amberpart"></span></>}
+        subtitle="Chronological record with game-relevant work emphasized"
+      />
       <div className="timeline">
         {experiences.map((e, i) => (
           <div key={i} className="tl-item">

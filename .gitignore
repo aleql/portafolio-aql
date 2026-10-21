@@ -26,3 +26,7 @@ dist-ssr
 # Build output
 .cache
 build
+
+# Local caches and archives
+.npm-cache
+*.zip

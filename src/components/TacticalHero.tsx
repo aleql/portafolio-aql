@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
-import { personalInfo, stats, projects } from '../data/portfolio';
+import { personalInfo, stats, projects, type Project } from '../data/portfolio';
 import { useDarkMode } from '../hooks/useDarkMode';
-import Radar, { SECTORS, PROJECT_BLIPS, type RadarBlip } from './hero/Radar';
+import CrtTv from './hero/CrtTv';
 import Rivet from './hero/Rivet';
 
 interface TacticalHeroProps {
@@ -10,9 +10,8 @@ interface TacticalHeroProps {
 
 export default function TacticalHero({ onNav }: TacticalHeroProps) {
   const [titleIdx, setTitleIdx] = useState(0);
-  const [activeSector, setActiveSector] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [sysTime, setSysTime] = useState(new Date());
-  const [feedLog, setFeedLog] = useState<Array<RadarBlip & { ts: Date }>>([]);
   const [isDark, setIsDark] = useDarkMode();
 
   const titles = personalInfo.titles || [personalInfo.title];
@@ -27,9 +26,8 @@ export default function TacticalHero({ onNav }: TacticalHeroProps) {
     return () => clearInterval(id);
   }, []);
 
-  const handlePing = useCallback((blip: RadarBlip) => {
-    setActiveSector(blip.sector);
-    setFeedLog(prev => [{ ts: new Date(), ...blip }, ...prev].slice(0, 6));
+  const handleChannelChange = useCallback((p: Project) => {
+    setActiveProject(p);
   }, []);
 
   const scrollTo = (id: string) => {
@@ -40,10 +38,12 @@ export default function TacticalHero({ onNav }: TacticalHeroProps) {
 
   const menu = [
     { id: 'projects',   label: 'Projects',   kbd: 'F1' },
-    { id: 'experience', label: 'Experience', kbd: 'F2' },
-    { id: 'skills',     label: 'Skills',     kbd: 'F3' },
-    { id: 'education',  label: 'Education',  kbd: 'F4' },
-    { id: 'contact',    label: 'Contact',    kbd: 'F5' },
+    { id: 'code-samples', label: 'Code Samples', kbd: 'F2' },
+    { id: 'other-projects', label: 'Other Projects', kbd: 'F3' },
+    { id: 'experience', label: 'Experience', kbd: 'F4' },
+    { id: 'skills',     label: 'Skills',     kbd: 'F5' },
+    { id: 'education',  label: 'Education',  kbd: 'F6' },
+    { id: 'contact',    label: 'Contact',    kbd: 'F7' },
   ];
 
   const timeStr = sysTime.toISOString().slice(11, 19) + ' UTC';
@@ -104,22 +104,22 @@ export default function TacticalHero({ onNav }: TacticalHeroProps) {
         <div className="main-grid">
           {/* LEFT — radar + operator */}
           <div className="left-col">
-            <div className="radar-wrap panel-inset">
+            <div className="radar-wrap panel-inset tv-wrap">
               <div className="radar-chrome-label top">
-                <span className="label-strip">TACTICAL SCAN · 360°</span>
+                <span className="label-strip">FIELD BROADCAST · UHF</span>
               </div>
-              <div className="radar-stage">
-                <Radar onActivePing={handlePing} activeSectorKey={activeSector} projects={projects} />
+              <div className="tv-stage">
+                <CrtTv projects={projects} onChannelChange={handleChannelChange} />
               </div>
 
               <div className="radar-chrome-label bottom left-align">
                 <span className="mono" style={{ color: 'var(--phosphor)', fontSize: 11, letterSpacing: '0.18em' }}>
-                  <span className="led teal blink-fast" /> SWEEP 32°/s · TRAIL 70°
+                  <span className="led teal blink-fast" /> SIGNAL LOCK · NTSC
                 </span>
               </div>
               <div className="radar-chrome-label bottom right-align">
                 <span className="mono" style={{ color: 'var(--amber)', fontSize: 11, letterSpacing: '0.18em' }}>
-                  {PROJECT_BLIPS.length} TARGETS
+                  {activeProject ? `ON AIR · ${activeProject.title.toUpperCase()}` : 'STANDBY'}
                 </span>
               </div>
             </div>

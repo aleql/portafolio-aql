@@ -30,6 +30,7 @@ export interface Project {
   role: string[];
   technologies: string[];
   liveUrl?: string;
+  statsUrl?: string;
   githubUrl?: string;
   featured: boolean;
   images: string[];
@@ -64,15 +65,23 @@ export interface ResearchRole {
   period: string;
 }
 
+export interface CodeSample {
+  title: string;
+  focus: string;
+  description: string;
+  technologies: string[];
+  evidence: string;
+}
+
 // Personal Information
 export const personalInfo: PersonalInfo = {
   name: "Alejandro Quijada Leyton",
-  title: "Full-Stack Engineer | Backend Engineer | HCI Researcher | Game Developer",
+  title: "Gameplay Programmer | Unity/C# Developer | Game Systems Engineer",
   titles: [
-    "Full-Stack Engineer",
-    "Backend Engineer",
-    "HCI Researcher",
-    "Game Developer"
+    "Gameplay Programmer",
+    "Unity/C# Developer",
+    "Game Systems Engineer",
+    "Game UX Researcher"
   ],
   email: "alejandroquijadaleyton@gmail.com",
   linkedin: "https://www.linkedin.com/in/alejandro-quijada-b364b5235/",
@@ -81,45 +90,45 @@ export const personalInfo: PersonalInfo = {
 };
 
 // Professional Summary
-export const professionalSummary = "Senior Full-Stack and Backend Engineer with more than ten years of experience building scalable, production-grade systems across AI-driven web platforms, data-intensive pipelines, and game development. Strong background in Unity gameplay systems, backend architecture, distributed systems, and optimization workflows. Experienced Human-Computer Interaction researcher with academic publications and long-term research collaborations in serious games and therapeutic applications. Proven ability to lead technical initiatives, collaborate with multidisciplinary teams, and deliver robust systems using modern cloud infrastructure and CI/CD practices.";
+export const professionalSummary = "Gameplay programmer and computer science engineer currently completing a Master in Game Design and Development. I have production Unity/C# experience on shipped and live projects, including MMO RPG work, Unity WebGL therapeutic games, VR rehabilitation applications, and serious games. My strongest areas are gameplay systems, progression mechanics, player-facing UX, backend integration, and cross-platform delivery.";
 
 // Hero statistics
 export const stats: Stat[] = [
-  { value: '10+', label: 'Years Active' },
-  { value: '25+', label: 'Shipped Projects' },
-  { value: '5',   label: 'Live Therapies' },
-  { value: '3',   label: 'Research Roles' },
+  { value: '6+', label: 'Game Projects' },
+  { value: '5+', label: 'Platforms' },
+  { value: '3+', label: 'Unity Roles' },
+  { value: '2026', label: 'Game MSc Grad' },
 ];
 
 export const coreStrengths = [
-  "Backend architecture and scalable systems",
-  "Gameplay systems and interactive applications",
-  "UX and HCI-driven development",
-  "Research-informed design and evaluation",
-  "AI-assisted optimization and LLM-driven pipelines"
+  "Unity/C# gameplay systems for shipped and live projects",
+  "Progression loops, rewards, retention mechanics, and player-facing UX",
+  "Cross-platform delivery for WebGL, Steam, iOS, Android, Windows, and VR",
+  "Backend integration for live features, analytics, and player progress",
+  "Research-informed playtesting, usability evaluation, and serious-game design"
 ];
 
 // Skills organized by category
 export const skills: Skill[] = [
   {
-    category: "Programming Languages",
-    items: ["C#", "C", "C++", "Python", "Java", "Ruby", "JavaScript", "TypeScript", "Rust", "SQL", "PHP"]
+    category: "Game Engines & Tools",
+    items: ["Unity", "Unity WebGL", "Unity VR", "Unreal Engine 5", "Blueprint", "Godot", "Git", "Profiling & Debugging"]
   },
   {
-    category: "Frameworks & Tools",
-    items: ["Unity", "React", "Node.js", "Flask", "Django", "Vue", "Tailwind CSS", "Unreal Engine", "Godot", "Ruby on Rails"]
+    category: "Gameplay Programming",
+    items: ["C#", "C++", "Gameplay Systems", "Progression Systems", "UI Systems", "Physics-Based Mechanics", "AI Behavior", "Procedural Systems"]
   },
   {
-    category: "Data & Machine Learning",
-    items: ["PyTorch", "TensorFlow", "Pandas", "NumPy", "Scikit-learn", "Apache Spark", "Apache Beam", "Hadoop", "FAISS"]
+    category: "Game Design & UX",
+    items: ["Player-Centric Design", "Game Feel", "Playtesting", "Gamification", "Retention Loops", "Economy Balancing", "Accessibility"]
   },
   {
-    category: "Cloud & Infrastructure",
-    items: ["AWS (EC2, Lambda, S3, DynamoDB)", "GCP (BigQuery, Dataflow, Vertex AI, Gemini)", "MongoDB", "MySQL", "PostgreSQL", "Apache Kafka", "Docker"]
+    category: "Live Services & Backend",
+    items: ["Node.js", "Python", "AWS Lambda", "DynamoDB", "S3", "MySQL", "PostgreSQL", "Player Analytics", "CI/CD"]
   },
   {
-    category: "Specializations",
-    items: ["Full-Stack Development", "Backend Systems", "Game Development", "HCI Research", "Gamification", "Big Data ETL", "LLM Integration", "Distributed Systems"]
+    category: "Platforms",
+    items: ["Steam", "iOS", "Android", "Windows", "WebGL", "VR", "Browser-Based Games"]
   }
 ];
 
@@ -131,11 +140,11 @@ export const experiences: Experience[] = [
     period: "Apr 2025 - Present",
     location: "Toronto, Canada",
     description: [
-      "Led performance and scalability improvements for AI-powered web applications",
-      "Designed and implemented optimization pipelines using FAISS for semantic search and Gemini-based LLM workflows for automated code and asset transformations",
-      "Built robust testing infrastructure for LLM-driven optimization and transformation pipelines",
-      "Developed backend services with Python and React, deployed through CI/CD pipelines on Google Cloud Platform",
-      "Contributed to product design discussions and development of custom LLM models focused on optimization of Shopify-based websites"
+      "Built performance-sensitive backend systems and automation pipelines for AI-powered web applications",
+      "Designed optimization workflows using FAISS semantic search and Gemini-based LLM tooling",
+      "Created testing infrastructure for automated code and asset transformation pipelines",
+      "Developed Python and React services deployed through CI/CD pipelines on Google Cloud Platform",
+      "Transferable game relevance: scalable backend architecture, tooling, automation, and performance profiling"
     ],
     technologies: ["Python", "Node.js", "MySQL", "AWS (EC2, DynamoDB, Lambda, S3)", "LLM integration libraries (Aider, claude-code, gemini-cli)", "GCP (Gemini, Vertex AI)", "BigQuery", "React"]
   },
@@ -148,7 +157,8 @@ export const experiences: Experience[] = [
       "Developed and maintained the Multi-Dimensional Viewer (MDV), a platform for analyzing, annotating, and sharing multi-dimensional biological data",
       "Designed and implemented full-stack architecture using React, TypeScript, Node.js, Python, Flask, Apache Kafka, and PostgreSQL",
       "Collaborated with researchers across the Medical Sciences Division to implement computational methods for biological data analysis",
-      "Improved application performance and user experience through optimized data ingestion and visualization pipelines"
+      "Improved application performance and user experience through optimized data ingestion and visualization pipelines",
+      "Transferable game relevance: real-time visualization, complex UI systems, and researcher/user-facing tool workflows"
     ],
     technologies: ["React", "TypeScript", "Node.js", "Python", "Flask", "Apache Kafka", "PostgreSQL", "Polars", "Dask", "Celery"]
   },
@@ -166,13 +176,13 @@ export const experiences: Experience[] = [
   },
   {
     company: "UCL Institute of Cognitive Neuroscience",
-    role: "Full-Stack Developer & UX Designer",
+    role: "Full-Stack & Game Developer",
     period: "Jan 2020 - Aug 2023",
     location: "London, United Kingdom",
     description: [
       "Full-Stack and Game Developer on Alex Leff's team, contributing to therapeutic applications including Eye-Search, ReadRight, and iTalk",
       "Led Human-Computer Interaction research and the complete redesign of Eye-Search, a gamified, open-source, self-guided web-based therapy for hemianopia",
-      "Applied gamification techniques to improve user adherence, engagement, and long-term retention in clinical web-based therapies",
+      "Implemented progression systems, daily reward loops, NPC companion mechanics, and engagement systems for long-term adherence",
       "Conducted user studies and quantitative data analysis to evaluate engagement metrics and therapeutic outcomes",
       "Modernized legacy Flash-based systems and migrated applications to Unity WebGL, integrating cloud-based backends to improve performance and scalability"
     ],
@@ -181,12 +191,12 @@ export const experiences: Experience[] = [
   },
   {
     company: "Gamaga - Kongregate",
-    role: "Software Engineer",
+    role: "Software Engineer - Gameplay",
     period: "Apr 2023 - Aug 2023",
     location: "Latam-USA",
     description: [
       "Developed gameplay systems for the MMO RPG Bit Heroes Quest using Unity and C#",
-      "Integrated backend systems using Java, PHP, and AWS services",
+      "Integrated backend systems for live content, player progression, and service communication using Java, PHP, and AWS",
       "Collaborated closely with designers, artists, and QA to deliver stable, production-ready features",
       "Participated in code reviews and CI/CD workflow improvements",
       "Created builds for Steam, iOS, Android, Windows, and WebGL platforms",
@@ -244,71 +254,47 @@ export const experiences: Experience[] = [
 // Notable Projects
 export const projects: Project[] = [
   {
-    title: "Claws & Cue Balls",
-    slug: "claws-cue-balls",
-    subtitle: "Roguelike Billiards with Noir Cat-Mafia Aesthetic",
-    description: "Roguelike billiards game with a noir cat-mafia aesthetic where players navigate procedurally generated pool tables. Each run presents unique table layouts, trick shots, and strategic challenges.",
-    fullDescription: "Claws & Cue Balls combines the precision of billiards with the unpredictability of roguelike gameplay. Set in a stylized noir underworld run by cat mobsters, players must master increasingly complex pool table layouts filled with obstacles, power-ups, and environmental hazards. Each run generates new table configurations, requiring players to adapt their strategy and sharpen their shot-making skills under pressure.",
+    title: "Bit Heroes Quest",
+    slug: "bit-heroes-quest",
+    subtitle: "MMO RPG Gameplay and Live Systems",
+    description: "Production Unity/C# work on a shipped MMO RPG with live content, cross-platform builds, backend integration, and collaboration across design, art, QA, and engineering.",
+    fullDescription: "Bit Heroes Quest is a live MMO RPG available across mobile, desktop, and browser platforms. My work focused on gameplay implementation, backend integration, build delivery, and production support in a multidisciplinary game team.",
     details: [
-      "Procedurally generated pool table layouts with unique obstacles and challenges",
-      "Noir cat-mafia aesthetic with hand-crafted character designs and atmospheric environments",
-      "Physics-based billiards mechanics with trick shot possibilities",
-      "Roguelike progression system with unlockable abilities and modifiers",
-      "Strategic depth through resource management and shot planning"
+      "Implemented gameplay and live content features in Unity and C#",
+      "Integrated backend services for player progression, content delivery, and service communication",
+      "Created and validated builds for Steam, iOS, Android, Windows, and WebGL",
+      "Worked with designers, artists, QA, and engineers to deliver production-ready features",
+      "Participated in code reviews, deployment workflows, and server maintenance"
     ],
-    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
-    technologies: ["Unreal Engine 5.7", "C++", "Blueprint"],
+    role: ["Gameplay Engineer", "Unity Developer"],
+    technologies: ["Unity", "C#", "Java", "PHP", "AWS", "Steam", "iOS", "Android", "WebGL"],
+    liveUrl: "https://store.steampowered.com/app/666860/Bit_Heroes_Quest/",
     featured: true,
     images: [
-      "/portafolio-aql/projects/claws-cue-balls/gallery-1.png",
-      "/portafolio-aql/projects/claws-cue-balls/gallery-2.png"
+      "/portafolio-aql/projects/bit-heroes-quest/gallery-1.jpg"
     ],
     highlights: [
-      "Built with Unreal Engine 5.7 for next-gen visual fidelity",
-      "Unique fusion of billiards precision and roguelike unpredictability",
-      "Atmospheric noir aesthetic with feline crime family narrative"
+      "Shipped/live MMO RPG production experience",
+      "Cross-platform build delivery for five target platforms",
+      "Gameplay and backend integration in a live game environment"
     ],
-    duration: "2025 - Q4 2026 (In Development)"
-  },
-  {
-    title: "Rock & Goblin",
-    slug: "rock-goblin",
-    subtitle: "Goblin-Driven Tower Defense with Mineral-Based Combat",
-    description: "Goblin-driven tower defense game with a unique mineral-based damage system where the right resource hits weaker foes harder. Command your goblin workforce to mine, craft, and defend against waves of enemies.",
-    fullDescription: "Rock & Goblin reimagines tower defense through a resource-driven combat system where different minerals and ores deal varying damage to different enemy types. Players must balance mining operations, tower construction, and strategic resource allocation while managing a chaotic workforce of goblins. The mineral-based damage system creates deep strategic choices as players discover which resources are most effective against each enemy type.",
-    details: [
-      "Mineral-based damage system with rock-paper-scissors style effectiveness",
-      "Goblin workforce management with AI-driven worker behavior",
-      "Resource extraction and tower crafting systems",
-      "Multiple enemy types requiring different mineral countermeasures",
-      "Strategic depth through resource prioritization and tower positioning"
-    ],
-    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
-    technologies: ["Unity 6", "C#"],
-    featured: false,
-    images: [],
-    highlights: [
-      "Innovative mineral-based damage system",
-      "Deep resource management and tower defense fusion",
-      "Chaotic goblin workforce adds personality and challenge"
-    ],
-    duration: "2025 - Q1 2027 (In Development)"
+    duration: "Apr 2023 - Aug 2023"
   },
   {
     title: "Eye-Search",
     slug: "eye-search",
-    subtitle: "Gamified Web-Based Therapy for Hemianopia",
-    description: "A free, open, self-guided, web-based therapeutic intervention designed to support patients with hemianopia, a visual impairment caused by damage to visual processing areas of the brain.",
-    fullDescription: "Eye-Search represents a significant advancement in accessible healthcare technology. This gamified web-based therapy was developed as part of a research collaboration between University College London and the University of Chile, targeting patients with hemianopia - a visual field loss affecting one half of the visual field in both eyes, typically caused by stroke or brain injury. The application combines evidence-based rehabilitation techniques with engaging game mechanics to improve patient adherence and outcomes.",
+    subtitle: "Unity WebGL Gamified Therapy",
+    description: "Open, self-guided Unity WebGL therapy for hemianopia with progression systems, daily rewards, NPC companion mechanics, engagement loops, and clinical research evaluation.",
+    fullDescription: "Eye-Search is a web-based therapeutic intervention developed through a research collaboration between University College London and the University of Chile. I led the redesign and technical development of the gamified experience, combining rehabilitation tasks with player motivation systems to improve adherence and long-term engagement.",
     details: [
-      "Improves visual search speed and accuracy through structured practice and compensatory strategies",
-      "Features intrinsic and extrinsic reward systems based on daily tasks with in-game items",
-      "Includes NPC companion to increase social relatedness and user motivation",
-      "Implements spaced practice mechanics to support motor skill learning and long-term retention",
-      "Research collaboration between University of Chile and University College London"
+      "Implemented progression systems, daily task rewards, unlockables, and engagement loops",
+      "Designed an NPC companion mechanic to support social relatedness and motivation",
+      "Migrated legacy Flash-based therapy into Unity WebGL and integrated cloud-backed services",
+      "Conducted user studies and quantitative analysis of engagement and therapeutic metrics",
+      "Worked with clinical researchers to keep game mechanics aligned with rehabilitation goals"
     ],
-    role: ["Full-Stack Developer", "Gameplay Systems Developer", "UX Designer", "HCI Researcher"],
-    technologies: ["Unity WebGL", "Node.js", "MySQL", "AWS", "React"],
+    role: ["Gameplay Systems Developer", "Full-Stack Developer", "UX Researcher"],
+    technologies: ["Unity WebGL", "C#", "Node.js", "MySQL", "AWS", "React"],
     liveUrl: "https://eye-search.co.uk/",
     featured: true,
     images: [
@@ -317,22 +303,77 @@ export const projects: Project[] = [
       "/portafolio-aql/projects/eye-search/gallery-3.png"
     ],
     highlights: [
-      "Published HCI research on gamification in therapeutic contexts",
-      "Complete redesign improved user engagement metrics",
-      "Open-source and freely accessible worldwide"
+      "Playable live therapeutic game application",
+      "Published HCI research on therapeutic gamification",
+      "Complete redesign focused on adherence, retention, and usability"
     ],
     duration: "2020 - 2023"
   },
   {
+    title: "Claws & Cue Balls",
+    slug: "claws-cue-balls",
+    subtitle: "Unreal Roguelike Billiards Prototype",
+    description: "In-development roguelike billiards game built around physics-based shots, procedural table layouts, run modifiers, and strategic resource decisions.",
+    fullDescription: "Claws & Cue Balls combines billiards precision with roguelike run structure. The prototype explores procedural table layouts, trick-shot possibilities, environmental hazards, and progression modifiers that change shot planning between runs.",
+    details: [
+      "Built physics-based billiards mechanics and table-state logic",
+      "Implemented procedural table layout rules with obstacles and run variation",
+      "Designed roguelike progression modifiers that change shot planning and resource decisions",
+      "Created Unreal Engine gameplay systems using C++ and Blueprint",
+      "Prepared visual material for portfolio review while development continues"
+    ],
+    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
+    technologies: ["Unreal Engine 5", "C++", "Blueprint", "Physics Systems"],
+    featured: true,
+    images: [
+      "/portafolio-aql/projects/claws-cue-balls/gallery-1.png",
+      "/portafolio-aql/projects/claws-cue-balls/gallery-2.png"
+    ],
+    highlights: [
+      "Physics-first gameplay prototype",
+      "Procedural layouts and run modifiers",
+      "Clear systems-design fit for gameplay programming internships"
+    ],
+    duration: "2025 - 2026 (In Development)"
+  },
+  {
+    title: "COANIQUEM Rehabilitation Games",
+    slug: "coaniquem",
+    subtitle: "Unity VR and Motion-Based Serious Games",
+    description: "Two Unity rehabilitation applications for pediatric burn recovery: a VR social reintegration tool and a motion-based joint mobility game with measurable therapy feedback.",
+    fullDescription: "This work explored serious games for pediatric rehabilitation with COANIQUEM and University of Chile researchers. One application used VR scenarios for social reintegration sessions. The other converted physical therapy exercises into motion-based gameplay while collecting range-of-motion indicators for therapists.",
+    details: [
+      "Designed VR scenarios for therapist-guided social reintegration sessions",
+      "Built motion-based gameplay around rehabilitation exercises and range-of-motion tracking",
+      "Provided measurable progress indicators for clinical review",
+      "Iterated with rehabilitation specialists to validate interaction design decisions",
+      "Connected gameplay mechanics with therapeutic goals instead of using rewards as decoration"
+    ],
+    role: ["Game Designer", "Gameplay Developer", "UX Researcher"],
+    technologies: ["Unity 3D", "Unity VR", "C#", "R", "Python"],
+    featured: true,
+    images: [
+      "/portafolio-aql/projects/coaniquem/gallery-1.png",
+      "/portafolio-aql/projects/coaniquem/gallery-2.png"
+    ],
+    highlights: [
+      "VR-based social reintegration therapy",
+      "Motion-based gameplay with range-of-motion metrics",
+      "Designed with rehabilitation specialists"
+    ],
+    duration: "2019 - Present"
+  },
+  {
     title: "ReadRight",
     slug: "readright",
-    subtitle: "Therapeutic Application for Hemianopic Alexia",
-    description: "A practice-based therapy application designed to improve reading speed in patients with Hemianopic Alexia, featuring structured reading exercises combined with progress tracking.",
-    fullDescription: "ReadRight is a specialized therapeutic application targeting Hemianopic Alexia, a reading disorder that often accompanies hemianopia after stroke. The application provides structured reading exercises that help patients develop compensatory eye movement strategies. Built with a robust backend architecture, it enables clinicians to monitor patient progress remotely and adjust therapy parameters based on performance data.",
+    subtitle: "Therapeutic Reading Application",
+    description: "Therapeutic reading application with structured exercises, progress tracking, clinician dashboards, and backend integration for real-time patient performance data.",
+    fullDescription: "ReadRight is a practice-based therapy application for Hemianopic Alexia. My work focused on backend architecture, system integration, and progress tracking so clinicians could review patient performance and adjust therapy workflows.",
     details: [
-      "Real-time data collection and progress visualization",
-      "Clinician access to patient performance metrics",
-      "Backend architecture enabling seamless system integration"
+      "Built backend architecture for real-time performance data collection",
+      "Supported clinician-facing progress visualization and therapy monitoring",
+      "Integrated web and Unity/WebGL components into a clinical workflow",
+      "Helped maintain a reliable therapeutic application used by real patients"
     ],
     role: ["Backend Developer", "Full-Stack Contributor"],
     technologies: ["Unity", "React", "Node.js", "WebGL"],
@@ -342,119 +383,119 @@ export const projects: Project[] = [
       "/portafolio-aql/projects/readright/gallery-1.png",
     ],
     highlights: [
-      "Integration with clinical workflows",
+      "Live therapeutic application",
       "Real-time progress tracking for clinicians",
-      "Evidence-based reading rehabilitation approach"
+      "Evidence-based reading rehabilitation workflow"
     ],
     duration: "2020 - 2023"
   },
   {
-    title: "COANIQUEM Rehabilitation Games",
-    slug: "coaniquem",
-    subtitle: "Serious Games and VR for Pediatric Burn Rehabilitation",
-    description: "Two rehabilitation-focused applications developed for COANIQUEM, a non-profit institution dedicated to the rehabilitation of children with burn injuries.",
-    fullDescription: "This project involved creating two distinct applications for COANIQUEM, Chile's leading institution for pediatric burn rehabilitation. The first is a VR application designed for social reintegration therapy, helping children practice social interactions in safe, controlled virtual environments before facing real-world situations. The second is a motion-based game that captures joint range-of-motion data during gameplay, turning physical therapy exercises into engaging game mechanics while providing therapists with quantitative progress metrics.",
-    details: [
-      "VR application for social reintegration sessions in controlled simulated environments",
-      "Motion-based game capturing joint range-of-motion data during play",
-      "Provides therapists with measurable indicators to track patient progress",
-      "Developed in collaboration with rehabilitation specialists"
-    ],
-    role: ["Game Designer", "Gameplay Developer", "UX Researcher"],
-    technologies: ["Unity 3D", "R", "Python"],
-    featured: true,
-    images: [
-      "/portafolio-aql/projects/coaniquem/gallery-1.png",
-      "/portafolio-aql/projects/coaniquem/gallery-2.png"
-    ],
-    highlights: [
-      "VR-based social reintegration therapy",
-      "Quantitative range-of-motion tracking",
-      "Collaboration with rehabilitation specialists"
-    ],
-    duration: "2019"
-  },
-  {
-    title: "ALeRCE",
-    slug: "alerce",
-    subtitle: "Astronomical Alert Broker for ZTF Data",
-    description: "Real-time alert broker that processes astronomical events from the Zwicky Transient Facility (ZTF). The system classifies and distributes transient alerts at scale for the astronomical community.",
-    fullDescription: "ALeRCE (Automatic Learning for the Rapid Classification of Events) is a Chilean-led astronomical alert broker that processes millions of alerts per night from the Zwicky Transient Facility. The system uses machine learning to classify transient astronomical events in real-time, enabling astronomers worldwide to quickly identify and follow up on interesting objects like supernovae, variable stars, and asteroids. Built on a distributed architecture using Apache Kafka and Spark, the system handles massive data throughput while maintaining low latency for time-critical observations.",
-    role: ["Backend Developer"],
-    technologies: ["Python", "Node.js", "MongoDB", "Apache Kafka", "Apache Spark"],
-    liveUrl: "https://alerce.science",
-    featured: true,
-    images: [
-      "/portafolio-aql/projects/alerce/gallery-1.png",
-      "/portafolio-aql/projects/alerce/gallery-2.png"
-    ],
-    highlights: [
-      "Processes millions of astronomical alerts per night",
-      "Real-time ML classification of transient events",
-      "Distributed architecture for high throughput"
-    ],
-    duration: "2018"
-  },
-  {
     title: "Sinapp / Sinapp2D",
     slug: "sinapp",
-    subtitle: "Educational Serious Game for Alzheimer's Disease Prevention",
-    description: "A mobile serious game teaching children and the general audience about lifestyle habits that contribute to cognitive health and Alzheimer's disease prevention.",
-    fullDescription: "Sinapp is an educational serious game developed at the GERO Institute, designed to teach players about lifestyle factors that contribute to cognitive health and may help prevent Alzheimer's disease. Through engaging gameplay mechanics, players learn about the importance of physical exercise, mental stimulation, social activity, and healthy diet in maintaining brain health. The game uses a neuronal network metaphor where players must balance different activities to keep their character's brain healthy throughout their simulated lifespan.",
+    subtitle: "Mobile Serious Game for Alzheimer's Prevention",
+    description: "Unity mobile serious game that teaches cognitive-health habits through activity balancing, neuronal-network growth, and mechanics-first educational design.",
+    fullDescription: "Sinapp is an educational serious game developed at the GERO Institute. The player maintains and expands a neuronal network by balancing activities such as physical exercise, reading, sports, and diet, reinforcing health concepts through gameplay systems.",
     details: [
-      "Player maintains and expands a neuronal network over character's lifespan",
-      "Balances four core activities: physical exercise, reading, sports, and healthy diet",
-      "Educational message reinforced through mechanics rather than exposition"
+      "Implemented Unity gameplay loops for a mobile educational serious game",
+      "Used activity balancing mechanics to teach cognitive-health habits",
+      "Translated research and educational goals into interactive systems",
+      "Contributed to a public university-affiliated serious game project"
     ],
     liveUrl: "https://uchile.cl/noticias/140508/sinapp-el-juego-virtual-de-gero-que-ensena-a-envejecer-de-forma-salud",
     role: ["Gameplay Programmer"],
-    technologies: ["Unity 3D"],
-    featured: false,
+    technologies: ["Unity 3D", "C#"],
+    featured: true,
     images: [
       "/portafolio-aql/projects/sinapp/gallery-1.png",
       "/portafolio-aql/projects/sinapp/gallery-2.png"
     ],
     highlights: [
-      "Education through gameplay mechanics",
-      "Neuronal network visualization"
+      "Mechanics-first educational design",
+      "Unity mobile serious game development",
+      "Public project with screenshots and external reference"
     ],
     duration: "2017"
   },
   {
+    title: "Rock & Goblin",
+    slug: "rock-goblin",
+    subtitle: "Unity Tower Defense Systems Prototype",
+    description: "In-development Unity tower defense prototype with mineral-based combat, resource extraction, tower crafting, and worker AI systems.",
+    fullDescription: "Rock & Goblin explores tower defense through a resource-driven combat system where minerals interact differently with enemy types. The prototype focuses on resource allocation, tower construction, and autonomous worker behavior.",
+    details: [
+      "Designed a mineral effectiveness system for enemy counterplay",
+      "Built resource extraction and tower crafting loops",
+      "Prototyped worker AI behaviors for mining and logistics",
+      "Created a systems-focused Unity/C# prototype suitable for further code-sample extraction"
+    ],
+    role: ["Game Designer", "Gameplay Programmer", "Systems Designer"],
+    technologies: ["Unity 6", "C#", "AI Behavior", "Resource Systems"],
+    featured: false,
+    images: [
+      "/portafolio-aql/projects/rock-goblin/gallery-1.png"
+    ],
+    highlights: [
+      "Mineral-based combat effectiveness system",
+      "Resource management and tower defense fusion",
+      "Worker AI and logistics prototype"
+    ],
+    duration: "2025 - 2027 (In Development)"
+  },
+  {
     title: "Multi-Dimensional Viewer (MDV)",
     slug: "mdv",
-    subtitle: "Tool for Analyzing, Annotating and Sharing Multi-Dimensional Data",
-    description: "Multi-Dimensional Viewer (MDV) is a platform for analyzing, annotating and sharing multi-dimensional biological data, featuring interactive visualizations for spatial analysis and multiome research.",
-    fullDescription: "MDV is a comprehensive tool developed at the University of Oxford for analyzing, annotating and sharing multi-dimensional data. The platform provides researchers with powerful capabilities for multiome analysis, spatial clustering, network analysis, and image management. It features a large assortment of interactive charts and widgets including spreadsheets, genome browsers, image viewers, and 3D scatter plots. The system supports multiple views of the same data, pop-out windows for multi-screen workflows, and flexible data source integration.",
+    subtitle: "Interactive Scientific Visualization Tool",
+    description: "Complex interactive visualization platform with 3D views, large data workflows, and performance-sensitive UI systems. Included as transferable technical evidence.",
+    fullDescription: "MDV is a comprehensive tool developed at the University of Oxford for analyzing, annotating and sharing multi-dimensional biological data. It is included here as evidence of UI engineering, visualization, and performance work that transfers to game tooling and technical UI roles.",
     details: [
-      "Large assortment of interactive charts/widgets including spreadsheets, genome browser, image viewer and 3D scatter plot",
-      "Multiple views of the same data with charts that can pop out into separate windows",
-      "Multiple data sources (tables) can be loaded with defined links between them",
-      "Data can be added and/or modified by the user",
-      "Diverse range of data sources (API calls, static files) supported"
+      "Built complex interactive UI systems with React and TypeScript",
+      "Supported 3D visualizations, linked views, and multi-screen workflows",
+      "Worked with researchers to design workflows around real user needs",
+      "Optimized data ingestion and visualization pipelines"
     ],
     role: ["Full-Stack Developer"],
     technologies: ["React", "TypeScript", "Node.js", "Python", "Flask", "Apache Kafka", "PostgreSQL"],
     liveUrl: "https://mdv.molbiol.ox.ac.uk",
-    featured: true,
+    statsUrl: "https://myteam.exceeds.ai/profile/aleql",
+    featured: false,
     images: [
       "/portafolio-aql/projects/mdv/gallery-1.png",
       "/portafolio-aql/projects/mdv/gallery-2.png",
     ],
     highlights: [
-      "Multiome and spatial analysis capabilities",
-      "Interactive 3D visualizations",
-      "Multi-screen workflow support",
-      "Published research collaboration"
+      "Interactive 3D visualization",
+      "Performance-sensitive UI workflows",
+      "Relevant to game tools and technical UI work"
     ],
     duration: "2024 - 2025"
+  },
+  {
+    title: "ALeRCE",
+    slug: "alerce",
+    subtitle: "High-Throughput Real-Time Data Platform",
+    description: "Real-time astronomical alert broker included as backend/live-services evidence for scalable systems, streaming architecture, and high-throughput processing.",
+    fullDescription: "ALeRCE processes astronomical events from the Zwicky Transient Facility and distributes classifications to the scientific community. It is included as supporting evidence for backend engineering, streaming systems, and scalable architecture.",
+    role: ["Backend Developer"],
+    technologies: ["Python", "Node.js", "MongoDB", "Apache Kafka", "Apache Spark"],
+    liveUrl: "https://alerce.science",
+    featured: false,
+    images: [
+      "/portafolio-aql/projects/alerce/gallery-1.png",
+      "/portafolio-aql/projects/alerce/gallery-2.png"
+    ],
+    highlights: [
+      "Real-time high-throughput processing",
+      "Distributed architecture",
+      "Transferable to game backend/live-service work"
+    ],
+    duration: "2018"
   },
   {
     title: "Education Data Platform",
     slug: "education-platform",
     subtitle: "Large-Scale Education Data Synchronization and Analytics",
-    description: "Platform designed for analysis and synchronization of large-scale education data used in school management systems, handling real-time data ingestion, transformation, and reporting.",
-    fullDescription: "This education data platform was built to handle the complex needs of school management systems across multiple institutions. The platform provides real-time data synchronization, analytics, and reporting capabilities, enabling educational administrators to make data-driven decisions. Built with a microservices architecture, it scales to support thousands of concurrent users while maintaining data consistency across distributed systems.",
+    description: "Platform designed for analysis and synchronization of large-scale education data used in school management systems.",
+    fullDescription: "This education data platform handled real-time data synchronization, analytics, and reporting across multiple institutions. It remains hidden from the main portfolio to keep the application surface focused on game-related work.",
     details: [
       "Scalable microservices architecture",
       "Supports thousands of concurrent users",
@@ -473,6 +514,37 @@ export const projects: Project[] = [
       "Multi-institution support"
     ],
     duration: "2019"
+  }
+];
+
+export const codeSamples: CodeSample[] = [
+  {
+    title: "Unity Gameplay Progression Loop",
+    focus: "Rewards, daily tasks, progression state, and retention mechanics",
+    description: "A focused sample to demonstrate how I structure player progression, reward unlocks, state persistence, and player-facing feedback in Unity/C#.",
+    technologies: ["Unity", "C#", "Game State", "UI Feedback"],
+    evidence: "Derived from Eye-Search production systems"
+  },
+  {
+    title: "Cross-Platform Build and Live Feature Integration",
+    focus: "Unity client features connected to backend services",
+    description: "A sample area for reviewing how I connect gameplay features with backend APIs, live content workflows, and platform-specific build constraints.",
+    technologies: ["Unity", "C#", "AWS", "Java/PHP Services"],
+    evidence: "Based on MMO RPG production work"
+  },
+  {
+    title: "Unreal Physics Gameplay Prototype",
+    focus: "Physics-based billiards, table state, and procedural run modifiers",
+    description: "A gameplay systems sample focused on deterministic shot setup, rule evaluation, procedural layout constraints, and designer-facing tuning points.",
+    technologies: ["Unreal Engine 5", "C++", "Blueprint", "Physics"],
+    evidence: "From Claws & Cue Balls prototype"
+  },
+  {
+    title: "Motion-Based Serious Game Loop",
+    focus: "Rehabilitation exercise input, feedback, and measurable progress",
+    description: "A sample showing how therapeutic constraints can become playable mechanics while still producing useful measurements for specialists.",
+    technologies: ["Unity", "C#", "UX Research", "Analytics"],
+    evidence: "From COANIQUEM rehabilitation projects"
   }
 ];
 

@@ -157,13 +157,20 @@ export default function BriefingContent({ project, briefing, onClose, variant }:
             </ul>
           </div>
 
-          {project.liveUrl && (
+          {(project.liveUrl || project.statsUrl) && (
             <div className="brief-side-card panel-inset">
               <div className="label-strip">COMMS</div>
               <div className="brief-links">
+                {project.liveUrl && (
                 <a className="bevel-btn primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                   <span>Live Deployment</span><span className="kbd">↗</span>
                 </a>
+                )}
+                {project.statsUrl && (
+                  <a className="bevel-btn" href={project.statsUrl} target="_blank" rel="noopener noreferrer">
+                    <span>Work Stats</span><span className="kbd">â†—</span>
+                  </a>
+                )}
               </div>
             </div>
           )}

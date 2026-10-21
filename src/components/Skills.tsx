@@ -4,7 +4,11 @@ import SectionHead from './common/SectionHead';
 export default function Skills() {
   return (
     <section id="skills" className="section">
-      <SectionHead tag="04 / LOADOUT" title={<>TECHNICAL <span className="amberpart">SKILLS</span></>} subtitle="Equipped systems · engines, languages, infrastructure" />
+      <SectionHead
+        tag="06 / LOADOUT"
+        title={<>TECHNICAL <span className="amberpart">SKILLS</span></>}
+        subtitle="Equipped systems: engines, gameplay, platforms, and live services"
+      />
       <div className="skills-grid">
         {skills.map((c, i) => (
           <div key={i} className="panel-inset skill-card">
