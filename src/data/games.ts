@@ -175,6 +175,7 @@ export function getGamePage(project: Project): GamePage {
   const hand = gamePages[project.slug];
   if (hand) return hand;
   const isGame = GAME_SLUGS.includes(project.slug);
+  const playable = /itch\.io|steampowered|play\.google|apps\.apple|eye-search/.test(project.liveUrl ?? '');
   return {
     slug: project.slug,
     title: project.title,
@@ -185,7 +186,7 @@ export function getGamePage(project: Project): GamePage {
       { label: 'YEAR', value: project.duration ?? '' },
       { label: 'MY ROLE', value: project.role.join(' · ') },
     ],
-    links: project.liveUrl ? [{ label: isGame ? 'PLAY' : 'VISIT', href: project.liveUrl }] : [],
+    links: project.liveUrl ? [{ label: playable ? 'PLAY' : 'VISIT', href: project.liveUrl }] : [],
     images: project.images,
     video: project.videoUrl,
     brief: project.fullDescription ? [project.fullDescription] : [project.description],
