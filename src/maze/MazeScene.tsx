@@ -132,12 +132,12 @@ function Creatures({ maze, progress, still }: { maze: Maze; progress: MutableRef
 // Full-screen psychedelic swirl shown during encounters. The vertex shader
 // writes clip-space directly, so the quad ignores the camera entirely.
 const BATTLE_PALETTES: Record<string, string[]> = {
-  // Dark-to-mid only (relative luminance <= 0.125) so panels stay readable
-  // and the lavender panel border keeps >= 3:1 against every swirl colour.
-  'claws-cue-balls': ['#140e38', '#2e1f78', '#5a32a8', '#9a4048'],
-  'rock-goblin': ['#0c1d16', '#1c4430', '#2f6e47', '#7e5716'],
-  'bit-heroes-quest': ['#0b1636', '#173078', '#2a56b0', '#755f18'],
-  'eye-search': ['#1a0d2c', '#3a1a5e', '#6a2a8a', '#226464'],
+  // Muted, close-valued bands (relative luminance <= 0.08) so the swirl reads
+  // as calm texture behind the panels rather than flicker. Each game keeps a hue.
+  'claws-cue-balls': ['#1c1729', '#2b2242', '#3e2f5a', '#5c3c58'],
+  'rock-goblin': ['#151d19', '#1f2d26', '#2c4034', '#4e4831'],
+  'bit-heroes-quest': ['#151a28', '#1f2a40', '#2c3c58', '#4d4a36'],
+  'eye-search': ['#1c1627', '#2b2140', '#3c2e57', '#2f4a4e'],
 };
 
 function BattleSwirl({ maze, progress, still }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean> }) {
@@ -148,7 +148,7 @@ function BattleSwirl({ maze, progress, still }: { maze: Maze; progress: MutableR
       amount: { value: 0 },
       fade: { value: 0 },
       aspect: { value: 1 },
-      edge: { value: new THREE.Color('#f5e9c4') },
+      edge: { value: new THREE.Color('#c8a96e') },
       pal: { value: BATTLE_PALETTES['claws-cue-balls'].map(c => new THREE.Color(c)) },
     },
     vertexShader: /* glsl */ `
@@ -256,7 +256,7 @@ function CameraRig({ maze, progress, still, onProgress }: { maze: Maze; progress
 export default function MazeScene({ maze, progress, still, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean>; onProgress: (s: number) => void }) {
   return (
     <>
-      <color attach="background" args={['#0b0c24']} />
+      <color attach="background" args={['#15141f']} />
       <CameraRig maze={maze} progress={progress} still={still} onProgress={onProgress} />
       <MazeGeometry maze={maze} />
       <Frames maze={maze} />

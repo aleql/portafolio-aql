@@ -104,6 +104,7 @@ export default function GamePage() {
                 <span className="cp-step-num">{i + 1}</span>
                 <span className="cp-step-title">{s.title}</span>
                 <span className="cp-step-detail">{s.detail}</span>
+                {i < g.coreLoop!.length - 1 && <span className="cp-loop-arrow" aria-hidden>→</span>}
               </li>
             ))}
           </ol>

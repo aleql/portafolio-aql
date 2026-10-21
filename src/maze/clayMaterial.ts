@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
-// Hylics-like palette: deep indigo shadows, lavender mids, cream highlights.
-export const PALETTE = ['#0b0c24', '#272c85', '#6c70cf', '#e6d8a8', '#fff7dc'].map(c => new THREE.Color(c));
+// Dusk clay palette: plum-slate shadows, dusty lavender mids, parchment
+// highlights. Kept low in saturation so long scrolls don't tire the eyes.
+export const PALETTE = ['#17161f', '#322e4a', '#5d577a', '#9a91ab', '#dacfb4'].map(c => new THREE.Color(c));
 
 // Shared GLSL: 4x4 ordered dither + palette lookup. Dithering is computed in
 // screen space so it stays locked to pixels while the camera moves.
@@ -60,8 +61,8 @@ const fragment = /* glsl */ `
     float light = 1.0 - smoothstep(fogNear, fogFar, dist);
 
     vec2 pix = floor(gl_FragCoord.xy / pixelScale);
-    float d = (bayer4(pix) - 0.5) * 0.09;
-    float v = (lum * 1.05 + 0.1) * face * mix(0.3, 1.0, light) + d;
+    float d = (bayer4(pix) - 0.5) * 0.06;
+    float v = (lum * 1.05 + 0.15) * face * mix(0.34, 1.0, light) + d;
 
     vec3 clay = paletteLookup(v, palette);
     // Keep-color mode posterizes the source image instead of recoloring it.
