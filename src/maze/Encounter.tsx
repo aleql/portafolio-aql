@@ -14,6 +14,66 @@ function stage(t: number, a: number, b: number, still: boolean, dx = 0, dy = 0, 
   };
 }
 
+// Fades an element out (and nudges it left) as k goes 0 → 1, on top of its
+// entrance stage style.
+function withExit(base: CSSProperties, k: number, still: boolean): CSSProperties {
+  if (k <= 0) return base;
+  return {
+    ...base,
+    opacity: Number(base.opacity ?? 1) * (1 - k),
+    transform: still ? base.transform : `${base.transform ?? ''} translateX(${-40 * k}px)`,
+    pointerEvents: k > 0.5 ? 'none' : undefined,
+  };
+}
+
+// Gold sparks thrown out from behind the victory panel, past its edges;
+// angles and distances are fixed per spark so every victory looks the same.
+const SPARKS = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i / 16) * Math.PI * 2 + (i % 2 ? 0.2 : -0.1);
+  const dist = 260 + ((i * 53) % 120);
+  return { x: Math.cos(angle) * dist, y: Math.sin(angle) * dist * 0.7, spin: (i % 2 ? 1 : -1) * (180 + i * 20), delay: (i % 4) * 30 };
+});
+
+function VictoryPanel({ project, still }: { project: Project; still: boolean }) {
+  return (
+    // The flash belongs to the final blow; everything else waits --vd so the
+    // hit reads first and the panel lands just after it.
+    <div className="mz-victory-wrap" role="status">
+      {!still && <div className="mz-flash" aria-hidden />}
+      {!still && <div className="mz-burst" aria-hidden />}
+      <div className="mz-box mz-victory">
+        <div className="mz-victory-title" aria-label="Victory">
+          {'Victory'.split('').map((ch, i) => (
+            <span key={i} className="mz-victory-letter" style={{ animationDelay: `calc(var(--vd) + ${120 + i * 45}ms), calc(var(--vd) + 600ms)` }} aria-hidden>{ch}</span>
+          ))}
+        </div>
+        <p className="mz-victory-line">{project.title} perishes.</p>
+        {project.highlights && project.highlights.length > 0 && (
+          <>
+            <div className="mz-speaker mz-victory-tag">Obtained</div>
+            <ul className="mz-loot">
+              {project.highlights.map((h, i) => (
+                <li key={h} style={{ animationDelay: `calc(var(--vd) + ${520 + i * 140}ms)` }}>{h}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+      {!still && (
+        <div className="mz-sparks" aria-hidden>
+          {SPARKS.map((p, i) => (
+            <span
+              key={i}
+              className="mz-spark"
+              style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--spin': `${p.spin}deg`, animationDelay: `calc(var(--vd) + ${p.delay}ms)` } as CSSProperties}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Each project gets its own max HP so the numbers don't all read the same.
 function maxHpOf(project: Project) {
   let h = 0;
@@ -26,10 +86,12 @@ interface Popup {
   amount: number;
   x: number;
   y: number;
+  final: boolean; // the blow that brings HP to zero
 }
 
 // Floating damage numbers: each time enough HP has drained since the last
-// one, a number pops up over the game and the frame shakes briefly.
+// one, a number pops up over the game and the frame shakes briefly. The
+// final blow gets a bigger number and a heavier shake.
 function useDamagePopups(hp: number, max: number, still: boolean, frame: RefObject<HTMLDivElement>) {
   const [popups, setPopups] = useState<Popup[]>([]);
   const lastHp = useRef(hp);
@@ -44,12 +106,26 @@ function useDamagePopups(hp: number, max: number, still: boolean, frame: RefObje
     if (dealt < 1 || (dealt < max * 0.07 && hp > 0)) return;
     lastHp.current = hp;
     const id = nextId.current++;
-    setPopups(list => [...list.slice(-3), { id, amount: dealt, x: 20 + Math.random() * 60, y: 15 + Math.random() * 45 }]);
-    timers.current.push(window.setTimeout(() => setPopups(list => list.filter(p => p.id !== id)), 900));
+    const final = hp === 0;
+    setPopups(list => [...list.slice(-3), {
+      id,
+      amount: dealt,
+      x: final ? 50 : 20 + Math.random() * 60,
+      y: final ? 40 : 15 + Math.random() * 45,
+      final,
+    }]);
+    timers.current.push(window.setTimeout(() => setPopups(list => list.filter(p => p.id !== id)), final ? 700 : 900));
     if (!still) {
+      const k = final ? 2.2 : 1;
       frame.current?.animate(
-        [{ translate: '0 0' }, { translate: '-6px 2px' }, { translate: '5px -2px' }, { translate: '0 0' }],
-        { duration: 220, easing: 'ease-out' },
+        [
+          { translate: '0 0' },
+          { translate: `${-6 * k}px ${2 * k}px` },
+          { translate: `${5 * k}px ${-2 * k}px` },
+          { translate: `${-3 * k}px ${1 * k}px` },
+          { translate: '0 0' },
+        ],
+        { duration: final ? 420 : 220, easing: 'ease-out' },
       );
     }
   }, [hp, max, still, frame]);
@@ -72,6 +148,16 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
   const frame = useRef<HTMLDivElement>(null);
   const popups = useDamagePopups(hp, max, still, frame);
   const [selected, setSelected] = useState(0);
+
+  // Victory is an event, not a scrub: once the visitor scrolls past the
+  // fight it plays its timed effects; scrolling back into the fight resets it
+  // so it can play again.
+  const [victory, setVictory] = useState(0); // 0 = not yet, n = nth time won
+  useEffect(() => {
+    if (won >= 0.5 && victory <= 0) setVictory(v => -v + 1);
+    else if (won < 0.15 && victory > 0) setVictory(v => -v);
+  }, [won, victory]);
+  const victorious = victory > 0;
 
   const party = [
     { label: 'ROLE', value: project.role.join(' · ') },
@@ -102,7 +188,7 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
       style={{ visibility: visible ? 'visible' : 'hidden', pointerEvents: t > 0.9 ? 'auto' : 'none' }}
     >
       <div className="mz-battle-head" style={stage(t, 0.3, 0.55, still, 0, -40)}>
-        <h2 className="mz-banner">{won > 0.5 ? `${project.title} perishes` : project.title}</h2>
+        <h2 className="mz-banner">{victorious ? `${project.title} perishes` : project.title}</h2>
         <div className="mz-plate mz-battle-sub">{project.subtitle}</div>
       </div>
 
@@ -133,28 +219,19 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
 
           <div className="mz-damage-layer" aria-hidden>
             {popups.map(p => (
-              <span key={p.id} className="mz-damage" style={{ left: `${p.x}%`, top: `${p.y}%` }}>{p.amount}</span>
+              <span key={p.id} className={`mz-damage${p.final ? ' mz-damage-final' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                {p.final && <span className="mz-final-label">Final blow</span>}
+                {p.amount}
+              </span>
             ))}
           </div>
 
-          {won > 0 && (
-            <div className="mz-box mz-victory" style={{ opacity: won }} role="status">
-              <div className="mz-victory-title">Victory</div>
-              <p className="mz-victory-line">{project.title} perishes.</p>
-              {project.highlights && project.highlights.length > 0 && (
-                <>
-                  <div className="mz-speaker">Obtained</div>
-                  <ul className="mz-loot">
-                    {project.highlights.map(h => <li key={h}>{h}</li>)}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
+          {victorious && <VictoryPanel key={victory} project={project} still={still} />}
         </div>
       </div>
 
-      <div className="mz-box mz-info" style={stage(t, 0.55, 0.85, still, -48, 0)}>
+      {/* The description steps aside when the victory panel takes over. */}
+      <div className="mz-box mz-info" style={withExit(stage(t, 0.55, 0.85, still, -48, 0), won, still)}>
         <p>{project.description}</p>
       </div>
 
@@ -186,7 +263,7 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
       </nav>
 
       <div className="mz-plate mz-hint mz-battle-hint" style={stage(t, 0.9, 1, still)}>
-        {won > 0.5 ? 'Scroll ↓ to continue · ↑ to go back' : 'Scroll ↓ to attack · ↑ to retreat'}
+        {victorious ? 'Scroll ↓ to continue · ↑ to go back' : 'Scroll ↓ to attack · ↑ to retreat'}
       </div>
     </section>
   );
