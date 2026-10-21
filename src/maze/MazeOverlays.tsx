@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
-import { approachT, easeOut, encounterT, seg, stopWeight, type Maze, type Stop } from './route';
-import { personalInfo, professionalSummary, coreStrengths, projects, type Project } from '../data/portfolio';
+import { approachT, encounterT, stopWeight, type Maze, type Stop } from './route';
+import Encounter from './Encounter';
+import { personalInfo, professionalSummary, coreStrengths, projects } from '../data/portfolio';
 
 const CV_URL = 'https://raw.githubusercontent.com/aleql/portafolio-aql/main/public/cv.pdf';
 
@@ -20,18 +21,6 @@ function fadeStyle(w: number): CSSProperties {
     visibility: w > 0.01 ? 'visible' : 'hidden',
     pointerEvents: w > 0.6 ? 'auto' : 'none',
     transform: `translateY(${(1 - w) * 14}px)`,
-  };
-}
-
-// One stage of the encounter build-up: fades in over [a, b] of the
-// transition, sliding from (dx, dy) and optionally scaling up. With motion
-// off, stages only fade.
-function stage(t: number, a: number, b: number, still: boolean, dx = 0, dy = 0, scale = 1): CSSProperties {
-  const e = easeOut(seg(t, a, b));
-  const k = 1 - e;
-  return {
-    opacity: e,
-    transform: still ? undefined : `translate(${dx * k}px, ${dy * k}px) scale(${scale + (1 - scale) * e})`,
   };
 }
 
@@ -56,71 +45,6 @@ function About({ w }: { w: number }) {
         <ul className="mz-strengths">
           {coreStrengths.map(s => <li key={s}>{s}</li>)}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-function Encounter({ t, still, project }: { t: number; still: boolean; project: Project }) {
-  const party = [
-    { label: 'ROLE', value: project.role.join(' · ') },
-    { label: 'ENGINE', value: project.technologies[0] },
-    { label: 'YEAR', value: project.duration ?? '' },
-  ];
-  const commands = [
-    project.liveUrl && { label: 'PLAY', href: project.liveUrl, external: true },
-    project.videoUrl && { label: 'WATCH', href: project.videoUrl, external: true },
-    { label: 'SYSTEMS', href: `#/game/${project.slug}`, external: false },
-    project.githubUrl && { label: 'CODE', href: project.githubUrl, external: true },
-  ].filter(Boolean) as { label: string; href: string; external: boolean }[];
-
-  // The swirl opens over 0–0.4 of t; then banner, game, and panels arrive in turn.
-  const visible = t > 0.3;
-  return (
-    <section
-      className="mz-layer mz-battle"
-      aria-label={project.title}
-      style={{ visibility: visible ? 'visible' : 'hidden', pointerEvents: t > 0.9 ? 'auto' : 'none' }}
-    >
-      <div className="mz-battle-head" style={stage(t, 0.3, 0.55, still, 0, -40)}>
-        <h2 className="mz-banner">{project.title}</h2>
-        <div className="mz-plate mz-battle-sub">{project.subtitle}</div>
-      </div>
-
-      <div className="mz-enemy" style={stage(t, 0.4, 0.72, still, 0, 0, 0.55)}>
-        <div className="mz-enemy-frame">
-          {project.videoUrl
-            ? <video src={project.videoUrl} autoPlay={!still} muted loop playsInline controls={still} />
-            : <img src={project.images[0]} alt={`${project.title} screenshot`} />}
-        </div>
-      </div>
-
-      <div className="mz-box mz-info" style={stage(t, 0.55, 0.85, still, -48, 0)}>
-        <p>{project.description}</p>
-        {project.highlights && (
-          <ul>{project.highlights.map(h => <li key={h}>{h}</li>)}</ul>
-        )}
-      </div>
-
-      <div className="mz-party" style={stage(t, 0.6, 0.9, still, 0, 40)}>
-        {party.map(p => (
-          <div key={p.label} className="mz-stat">
-            <span className="mz-stat-label">{p.label}</span>
-            <span className="mz-stat-value">{p.value}</span>
-          </div>
-        ))}
-      </div>
-
-      <nav className="mz-box mz-commands" aria-label={`${project.title} links`} style={stage(t, 0.65, 0.95, still, 48, 0)}>
-        {commands.map(c => (
-          <a key={c.label} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-            {c.label}
-          </a>
-        ))}
-      </nav>
-
-      <div className="mz-plate mz-hint mz-battle-hint" style={stage(t, 0.9, 1, still)}>
-        Scroll ↓ to move on · ↑ to go back
       </div>
     </section>
   );
@@ -179,7 +103,7 @@ export default function MazeOverlays({ maze, s, still, onJump, onToggleMotion }:
           case 'exit': return <Exit key={stop.id} w={stopWeight(stop, s)} />;
           case 'encounter': {
             const project = projects.find(p => p.slug === stop.slug);
-            return project ? <Encounter key={stop.id} t={encounterT(stop, s)} still={still} project={project} /> : null;
+            return project ? <Encounter key={stop.id} t={encounterT(stop, s)} u={s - stop.start} still={still} project={project} /> : null;
           }
         }
       })}

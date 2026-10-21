@@ -318,6 +318,57 @@ body.mz-body {
   align-self: center;
 }
 
+/* HP bar above the game: drains as the visitor scrolls through the fight. */
+.mz-hp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 80%);
+  margin: 0 auto 14px;
+  padding: 5px 12px 6px;
+  background: linear-gradient(180deg, var(--mz-panel) 0%, var(--mz-panel-lo) 100%);
+  border: 1px solid var(--mz-gold-dim);
+  border-radius: 2px;
+  box-shadow: 0 6px 16px rgba(5, 4, 12, 0.4);
+  font-family: var(--mz-sans);
+  font-weight: 700;
+}
+
+.mz-hp-label {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--mz-gold);
+}
+
+.mz-hp-track {
+  flex: 1;
+  height: 10px;
+  background: var(--mz-ink);
+  border: 1px solid var(--mz-gold-dim);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+/* Fill vs track contrast 3.6:1 or more (WCAG non-text contrast). */
+.mz-hp-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #d9737b 0%, #c75a64 100%);
+  transform-origin: left center;
+}
+
+.mz-hp-num {
+  min-width: 72px;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mz-paper);
+}
+
+.mz-enemy-stage {
+  position: relative;
+}
+
 /* Picture frame: gold rule, dark mat, thin inner line. */
 .mz-enemy-frame {
   width: 100%;
@@ -327,6 +378,84 @@ body.mz-body {
   border: 1px solid var(--mz-gold);
   border-radius: 3px;
   box-shadow: 0 0 0 4px var(--mz-panel-lo), 0 0 0 5px var(--mz-gold-dim), 0 16px 36px rgba(5, 4, 12, 0.55);
+}
+
+/* Damage numbers, outlined so they read over any screenshot. Decorative:
+   the HP bar carries the same information as text. */
+.mz-damage-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mz-damage {
+  position: absolute;
+  font-family: var(--mz-serif);
+  font-size: 34px;
+  color: #f4c7a8;
+  text-shadow:
+    -2px -2px 0 var(--mz-ink), 2px -2px 0 var(--mz-ink),
+    -2px 2px 0 var(--mz-ink), 2px 2px 0 var(--mz-ink);
+  animation: mz-damage 0.9s ease-out forwards;
+}
+
+@keyframes mz-damage {
+  0% { opacity: 0; translate: 0 8px; scale: 0.7; }
+  15% { opacity: 1; translate: 0 0; scale: 1.1; }
+  100% { opacity: 0; translate: 0 -36px; scale: 1; }
+}
+
+/* Victory panel shown over the game once its HP reaches zero. */
+.mz-victory {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(440px, 92%);
+  padding: 18px 26px 20px;
+  text-align: center;
+}
+
+.mz-victory-title {
+  font-size: 40px;
+  line-height: 1;
+  color: var(--mz-gold);
+  padding: 0 70px;
+  background:
+    var(--mz-flourish-l) left center / 56px 12px no-repeat,
+    var(--mz-flourish-r) right center / 56px 12px no-repeat;
+}
+
+.mz-victory-line {
+  margin: 8px 0 12px;
+  font-style: italic;
+  color: var(--mz-cream);
+}
+
+.mz-loot {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.mz-loot li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.mz-loot li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: var(--mz-gold);
+  transform: rotate(45deg);
 }
 
 .mz-enemy-frame img,
@@ -392,8 +521,9 @@ body.mz-body {
   color: var(--mz-paper);
 }
 
-/* Command menu. Hover and focus mark the entry with the pointing glove and
-   an underline, so the state never depends on colour alone. */
+/* Command menu. The glove always points at the selected entry (the first
+   one until the visitor hovers or tabs), so the menu reads as clickable.
+   Selection is marked by glove + underline, never by colour alone. */
 .mz-commands {
   grid-area: commands;
   justify-self: end;
@@ -401,7 +531,7 @@ body.mz-body {
   display: grid;
   gap: 2px;
   min-width: 210px;
-  padding: 14px 18px 16px 44px;
+  padding: 14px 18px 16px 48px;
 }
 
 .mz-commands a {
@@ -416,8 +546,7 @@ body.mz-body {
   border-radius: 2px;
 }
 
-.mz-commands a:hover,
-.mz-commands a:focus-visible {
+.mz-commands a.selected {
   background: rgba(200, 169, 110, 0.16);
   color: var(--mz-cream);
   text-decoration: underline;
@@ -425,13 +554,21 @@ body.mz-body {
   text-underline-offset: 5px;
 }
 
-.mz-commands a:hover::before,
-.mz-commands a:focus-visible::before {
-  content: '☛';
+/* White glove cursor (inline SVG): cuff, palm, pointing index finger. */
+.mz-glove {
   position: absolute;
-  left: -30px;
-  top: 0;
-  color: var(--mz-gold);
+  left: -42px;
+  top: 50%;
+  width: 36px;
+  height: 22px;
+  margin-top: -11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22' fill='%23efe9df' stroke='%2315141f' stroke-width='1.3' stroke-linejoin='round'%3E%3Crect x='1' y='5' width='7' height='13' rx='2'/%3E%3Crect x='17' y='13.5' width='6.5' height='4.5' rx='2.2'/%3E%3Crect x='17' y='9.5' width='7.5' height='4.5' rx='2.2'/%3E%3Crect x='7' y='4' width='14' height='15' rx='5'/%3E%3Crect x='18' y='4.5' width='17' height='5.5' rx='2.75'/%3E%3Cpath d='M10 8.5q3-5 8-3.5' fill='none'/%3E%3Cpath d='M3 8h3M3 11h3M3 14h3' stroke-width='0.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(1px 2px 0 rgba(5, 4, 12, 0.6));
+  animation: mz-point 0.9s ease-in-out infinite;
+}
+
+@keyframes mz-point {
+  50% { translate: -4px 0; }
 }
 
 .mz-commands-row {
@@ -573,7 +710,7 @@ body.mz-body {
     gap: 10px;
     padding: 64px 14px 16px;
   }
-  .mz-banner { font-size: 22px; padding: 6px 70px 8px; }
+  .mz-banner { font-size: 20px; padding: 6px 56px 8px; }
   .mz-title { padding: 12px 60px 14px; }
   .mz-banner,
   .mz-title {
@@ -583,6 +720,19 @@ body.mz-body {
   .mz-battle-sub { font-size: 15px; }
   .mz-info { justify-self: stretch; max-width: none; font-size: 15px; }
   .mz-info ul { display: none; }
+  .mz-hp { width: 100%; margin-bottom: 8px; }
+  .mz-battle-sub { display: none; }
+  .mz-enemy-frame { aspect-ratio: 16 / 9; padding: 5px; }
+  .mz-victory { padding: 10px 14px 12px; }
+  .mz-victory-title { font-size: 28px; }
+  .mz-victory-line { display: none; }
+  .mz-loot { font-size: 14px; }
+  .mz-damage { font-size: 26px; }
+  .mz-party { flex-wrap: nowrap; gap: 6px; }
+  .mz-party .mz-stat { flex: 1 1 0; padding: 6px 8px 8px; }
+  .mz-party .mz-stat-value { font-size: 13px; }
+  .mz-battle .mz-commands { grid-auto-flow: column; justify-content: start; gap: 4px 44px; padding: 10px 16px 12px 48px; }
+  .mz-battle .mz-commands a { font-size: 21px; }
   .mz-commands { justify-self: stretch; }
   .mz-commands-row { grid-auto-flow: row; gap: 4px; }
   .mz-stat { min-width: 0; flex: 1 1 40%; }

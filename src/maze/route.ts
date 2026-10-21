@@ -64,17 +64,17 @@ export const ROUTE: Token[] = [
   'F', 'F', 'R', 'F', 'F',
   { branch: 'L', len: 2 },
   'F',
-  { stop: 'enc-claws', kind: 'encounter', slug: 'claws-cue-balls', dwell: 4.5 },
+  { stop: 'enc-claws', kind: 'encounter', slug: 'claws-cue-balls', dwell: 5.5 },
   'F', 'F', 'L', 'F', 'F', 'F',
   { branch: 'L', len: 2 },
   'F',
-  { stop: 'enc-goblin', kind: 'encounter', slug: 'rock-goblin', dwell: 4.5 },
+  { stop: 'enc-goblin', kind: 'encounter', slug: 'rock-goblin', dwell: 5.5 },
   'F', 'F', 'R', 'F', 'F', 'F',
-  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 4.5 },
+  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 5.5 },
   'F', 'F', 'L', 'F',
   { branch: 'R', len: 2 },
   'F', 'F',
-  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 4.5 },
+  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 5.5 },
   'F', 'F', 'R', 'F', 'F',
   { stop: 'exit', kind: 'exit', dwell: 3 },
 ];
@@ -190,9 +190,14 @@ export const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a
 
 export const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-// Encounters take one unit of scroll to open and one to close; in between the
-// project view holds still so it can be read.
+// Encounter timeline, in scroll units from the stop start (dwell 5.5):
+//   0 – 1      open: swirl, then banner, game and panels arrive
+//   1.15 – 3.6 fight: the project's HP drains as the visitor scrolls
+//   3.6 – 4.5  victory: the project perishes, loot is shown
+//   4.5 – 5.5  close
 export const ENCOUNTER_EDGE = 1;
+export const FIGHT_START = 1.15;
+export const FIGHT_END = 3.6;
 
 export function encounterT(stop: Stop, s: number) {
   if (s <= stop.start || s >= stop.end) return 0;
@@ -206,5 +211,5 @@ export function approachT(stop: Stop, s: number) {
 
 // Scroll position where a stop is fully on screen (used by jumps and deep links).
 export function restingPoint(stop: Stop) {
-  return stop.kind === 'encounter' ? stop.start + ENCOUNTER_EDGE + 0.3 : stop.start + 0.6;
+  return stop.kind === 'encounter' ? stop.start + FIGHT_START : stop.start + 0.6;
 }
