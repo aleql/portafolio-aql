@@ -64,17 +64,17 @@ export const ROUTE: Token[] = [
   'F', 'F', 'R', 'F', 'F',
   { branch: 'L', len: 2 },
   'F',
-  { stop: 'enc-claws', kind: 'encounter', slug: 'claws-cue-balls', dwell: 4 },
+  { stop: 'enc-claws', kind: 'encounter', slug: 'claws-cue-balls', dwell: 4.5 },
   'F', 'F', 'L', 'F', 'F', 'F',
   { branch: 'L', len: 2 },
   'F',
-  { stop: 'enc-goblin', kind: 'encounter', slug: 'rock-goblin', dwell: 4 },
+  { stop: 'enc-goblin', kind: 'encounter', slug: 'rock-goblin', dwell: 4.5 },
   'F', 'F', 'R', 'F', 'F', 'F',
-  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 4 },
+  { stop: 'enc-bit', kind: 'encounter', slug: 'bit-heroes-quest', dwell: 4.5 },
   'F', 'F', 'L', 'F',
   { branch: 'R', len: 2 },
   'F', 'F',
-  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 4 },
+  { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 4.5 },
   'F', 'F', 'R', 'F', 'F',
   { stop: 'exit', kind: 'exit', dwell: 3 },
 ];
@@ -181,4 +181,30 @@ export function stopWeight(stop: Stop, s: number, fade = 0.45) {
   const a = stop.start === 0 ? 1 : Math.min(1, (s - stop.start + 0.05) / fade);
   const b = Math.min(1, (stop.end - s) / fade);
   return Math.max(0, Math.min(a, b));
+}
+
+export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+// Remaps t so that [a, b] becomes [0, 1]: used to stagger transition stages.
+export const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
+
+export const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+// Encounters take one unit of scroll to open and one to close; in between the
+// project view holds still so it can be read.
+export const ENCOUNTER_EDGE = 1;
+
+export function encounterT(stop: Stop, s: number) {
+  if (s <= stop.start || s >= stop.end) return 0;
+  return Math.min(clamp01((s - stop.start) / ENCOUNTER_EDGE), clamp01((stop.end - s) / ENCOUNTER_EDGE));
+}
+
+// Warning shown while walking up to an encounter, before the screen changes.
+export function approachT(stop: Stop, s: number) {
+  return Math.min(seg(s, stop.start - 1.2, stop.start - 0.6), 1 - seg(s, stop.start + 0.05, stop.start + 0.3));
+}
+
+// Scroll position where a stop is fully on screen (used by jumps and deep links).
+export function restingPoint(stop: Stop) {
+  return stop.kind === 'encounter' ? stop.start + ENCOUNTER_EDGE + 0.3 : stop.start + 0.6;
 }

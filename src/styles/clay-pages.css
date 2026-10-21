@@ -3,11 +3,11 @@
 
 .cp-root {
   min-height: 100vh;
-  color: var(--mz-white);
+  color: var(--mz-paper);
   font-family: var(--mz-serif);
   padding: 0 24px 64px;
   /* Faint brickwork so the page reads as the same dungeon. */
-  background-color: var(--mz-navy-deep);
+  background-color: var(--mz-ink);
   background-image:
     linear-gradient(rgba(141, 144, 224, 0.07) 2px, transparent 2px),
     linear-gradient(90deg, rgba(141, 144, 224, 0.07) 2px, transparent 2px),
@@ -63,9 +63,9 @@
   font-weight: 400;
   font-size: clamp(38px, 6vw, 76px);
   line-height: 1.05;
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
-  box-shadow: 6px 6px 0 #070718;
+  box-shadow: 6px 6px 0 var(--mz-ink);
   padding: 10px 28px 14px;
 }
 
@@ -100,10 +100,10 @@
 }
 
 .cp-frame {
-  border: 6px solid var(--mz-white);
-  outline: 3px solid #070718;
-  box-shadow: 10px 10px 0 rgba(7, 7, 24, 0.7);
-  background: #070718;
+  border: 6px solid var(--mz-paper);
+  outline: 3px solid var(--mz-ink);
+  box-shadow: 10px 10px 0 rgba(11, 12, 36, 0.7);
+  background: var(--mz-ink);
 }
 
 .cp-frame img,
@@ -126,7 +126,7 @@
   aspect-ratio: 16 / 10;
   padding: 0;
   border: 3px solid var(--mz-lav);
-  background: #070718;
+  background: var(--mz-ink);
   cursor: pointer;
   opacity: 0.65;
 }
@@ -134,7 +134,7 @@
 .cp-thumbs button.active,
 .cp-thumbs button:hover {
   opacity: 1;
-  border-color: var(--mz-white);
+  border-color: var(--mz-paper);
 }
 
 .cp-thumbs img {
@@ -157,9 +157,9 @@
   font-weight: 400;
   font-size: 26px;
   padding: 4px 16px 6px;
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
-  box-shadow: 4px 4px 0 #070718;
+  box-shadow: 4px 4px 0 var(--mz-ink);
 }
 
 .cp-text {
@@ -298,7 +298,7 @@ ul.mz-box.cp-list {
 .cp-sys-img {
   width: 100%;
   margin: 4px 0 10px;
-  border: 3px solid var(--mz-white);
+  border: 3px solid var(--mz-paper);
 }
 
 .cp-focus {
@@ -310,7 +310,7 @@ ul.mz-box.cp-list {
   display: block;
   font-family: var(--mz-sans);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--mz-lav);
@@ -356,7 +356,7 @@ ul.mz-box.cp-list {
 
 .cp-game-card:hover {
   transform: translate(-3px, -3px);
-  box-shadow: 7px 7px 0 #070718;
+  box-shadow: 7px 7px 0 var(--mz-ink);
 }
 
 .cp-game-img {
@@ -453,9 +453,9 @@ ul.mz-box.cp-list {
   font-weight: 700;
   font-size: 12px;
   padding: 2px 8px 3px;
-  background: var(--mz-navy-deep);
+  background: var(--mz-ink);
   border: 1px solid var(--mz-lav);
-  color: var(--mz-white);
+  color: var(--mz-paper);
 }
 
 .cp-honors {
@@ -469,4 +469,30 @@ ul.mz-box.cp-list {
   .cp-job-head { flex-direction: column; gap: 4px; }
   .cp-job-when { text-align: left; }
   .cp-game-grid { grid-template-columns: 1fr; }
+}
+
+/* Links inside running text are underlined so they don't rely on colour. */
+.cp-job-company a,
+.cp-text a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cp-topbar a:hover,
+.cp-pager a:hover,
+.cp-footer a:hover,
+.cp-game-card:hover,
+.cp-card-link:hover {
+  background: var(--mz-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-game-card,
+  .cp-card-link {
+    transition: none;
+  }
+  .cp-game-card:hover,
+  .cp-card-link:hover {
+    transform: none;
+  }
 }

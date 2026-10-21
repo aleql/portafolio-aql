@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Hylics-like palette: deep indigo shadows, lavender mids, cream highlights.
-export const PALETTE = ['#121232', '#2c2f8c', '#6c70cf', '#e6d8a8', '#fff7dc'].map(c => new THREE.Color(c));
+export const PALETTE = ['#0b0c24', '#272c85', '#6c70cf', '#e6d8a8', '#fff7dc'].map(c => new THREE.Color(c));
 
 // Shared GLSL: 4x4 ordered dither + palette lookup. Dithering is computed in
 // screen space so it stays locked to pixels while the camera moves.

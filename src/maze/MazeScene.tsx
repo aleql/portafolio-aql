@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { DX, DZ, key, poseAt, stopWeight, type Dir, type Maze } from './route';
+import { DX, DZ, easeOut, encounterT, key, poseAt, seg, type Dir, type Maze } from './route';
 import { clayTexture, creatureTexture, imageTexture, type ClayTextureName } from './clayTextures';
 import { createClayMaterial, DITHER_GLSL } from './clayMaterial';
 import { projects } from '../data/portfolio';
@@ -97,7 +97,7 @@ function Frames({ maze }: { maze: Maze }) {
 
 // Clay creatures standing one tile past each encounter. They turn to face the
 // player and vanish once the encounter has been scrolled past.
-function Creatures({ maze, progress }: { maze: Maze; progress: MutableRefObject<Progress> }) {
+function Creatures({ maze, progress, still }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean> }) {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const items = useMemo(() => maze.creatures.map(c => ({
     ...c,
@@ -109,10 +109,11 @@ function Creatures({ maze, progress }: { maze: Maze; progress: MutableRefObject<
     items.forEach((c, i) => {
       const m = refs.current[i];
       if (!m) return;
-      m.visible = s < c.stop.end - 0.2;
+      // Gone once the battle screen fully covers it: the encounter "consumed" it.
+      m.visible = s < c.stop.start + 0.4;
       m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
       // Idle squash-and-stretch, like a stop-motion puppet breathing.
-      const breathe = Math.sin(clock.elapsedTime * 2.2 + i) * 0.03;
+      const breathe = still.current ? 0 : Math.sin(clock.elapsedTime * 2.2 + i) * 0.03;
       m.scale.set(1 - breathe, 1 + breathe, 1);
     });
   });
@@ -131,19 +132,23 @@ function Creatures({ maze, progress }: { maze: Maze; progress: MutableRefObject<
 // Full-screen psychedelic swirl shown during encounters. The vertex shader
 // writes clip-space directly, so the quad ignores the camera entirely.
 const BATTLE_PALETTES: Record<string, string[]> = {
-  'claws-cue-balls': ['#22185e', '#6a46c8', '#f08a3c', '#f6e6c4'],
-  'rock-goblin': ['#1d2a1a', '#4f7a3a', '#d9a441', '#f3ead0'],
-  'bit-heroes-quest': ['#1b2a5a', '#3f8fd0', '#f2c14e', '#fff3d6'],
-  'eye-search': ['#2a1440', '#b04a8f', '#7fd1c1', '#f5ead0'],
+  // Dark-to-mid only (relative luminance <= 0.125) so panels stay readable
+  // and the lavender panel border keeps >= 3:1 against every swirl colour.
+  'claws-cue-balls': ['#140e38', '#2e1f78', '#5a32a8', '#9a4048'],
+  'rock-goblin': ['#0c1d16', '#1c4430', '#2f6e47', '#7e5716'],
+  'bit-heroes-quest': ['#0b1636', '#173078', '#2a56b0', '#755f18'],
+  'eye-search': ['#1a0d2c', '#3a1a5e', '#6a2a8a', '#226464'],
 };
 
-function BattleSwirl({ maze, progress }: { maze: Maze; progress: MutableRefObject<Progress> }) {
+function BattleSwirl({ maze, progress, still }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean> }) {
   const { size } = useThree();
   const material = useMemo(() => new THREE.ShaderMaterial({
     uniforms: {
       time: { value: 0 },
       amount: { value: 0 },
+      fade: { value: 0 },
       aspect: { value: 1 },
+      edge: { value: new THREE.Color('#f5e9c4') },
       pal: { value: BATTLE_PALETTES['claws-cue-balls'].map(c => new THREE.Color(c)) },
     },
     vertexShader: /* glsl */ `
@@ -153,8 +158,10 @@ function BattleSwirl({ maze, progress }: { maze: Maze; progress: MutableRefObjec
     fragmentShader: /* glsl */ `
       uniform float time;
       uniform float amount;
+      uniform float fade;     // 1 = plain fade instead of the iris (reduced motion)
       uniform float aspect;
       uniform vec3 pal[4];
+      uniform vec3 edge;
       varying vec2 vUv;
       ${DITHER_GLSL}
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -165,17 +172,23 @@ function BattleSwirl({ maze, progress }: { maze: Maze; progress: MutableRefObjec
       }
       float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
       void main() {
-        // Pixel-dissolve transition: pixels appear in Bayer order as amount rises.
-        if (bayer4(floor(gl_FragCoord.xy / 2.0)) > amount) discard;
         vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
         float r = length(p);
+        // Iris transition: a circle opens from the creature at screen centre,
+        // with a cream rim so the edge reads clearly.
+        float maxR = length(vec2(aspect, 1.0)) * 0.5 + 0.06;
+        float R = amount * maxR;
+        if (fade < 0.5 && r > R) discard;
         float a = atan(p.y, p.x) + 1.6 / (r + 0.35) + time * 0.25;
         vec2 q = vec2(cos(a), sin(a)) * r * 3.0;
         float f = fbm(q * 2.0 + vec2(time * 0.2, -time * 0.15));
         f = fract(f * 3.0 + r * 1.5 - time * 0.1);
         float d = (bayer4(gl_FragCoord.xy) - 0.5) * 0.18;
         int i = int(clamp(f + d, 0.0, 0.999) * 4.0);
-        gl_FragColor = vec4(pal[i], 1.0);
+        vec3 col = pal[i];
+        if (fade < 0.5 && amount < 0.999 && r > R - 0.018) col = edge;
+        // Motion off: a plain cross-fade instead of the opening circle.
+        gl_FragColor = vec4(col, fade > 0.5 ? amount : 1.0);
       }
     `,
     depthTest: false,
@@ -191,11 +204,14 @@ function BattleSwirl({ maze, progress }: { maze: Maze; progress: MutableRefObjec
     let slug = '';
     for (const stop of maze.stops) {
       if (stop.kind !== 'encounter') continue;
-      const sw = stopWeight(stop, s, 0.6);
+      // The swirl owns the first 40% of the transition; panels follow after.
+      const sw = seg(encounterT(stop, s), 0, 0.4);
       if (sw > w) { w = sw; slug = stop.slug ?? ''; }
     }
-    material.uniforms.amount.value = w;
-    material.uniforms.time.value = clock.elapsedTime;
+    material.uniforms.amount.value = still.current ? w : easeOut(w);
+    material.uniforms.fade.value = still.current ? 1 : 0;
+    // Slow drift; frozen entirely when motion is off.
+    if (!still.current) material.uniforms.time.value = clock.elapsedTime * 0.5;
     material.uniforms.aspect.value = size.width / size.height;
     if (slug && BATTLE_PALETTES[slug]) {
       BATTLE_PALETTES[slug].forEach((c, i) => material.uniforms.pal.value[i].set(c));
@@ -210,7 +226,7 @@ function BattleSwirl({ maze, progress }: { maze: Maze; progress: MutableRefObjec
 }
 
 // Drives the first-person camera from scroll progress.
-function CameraRig({ maze, progress, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; onProgress: (s: number) => void }) {
+function CameraRig({ maze, progress, still, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean>; onProgress: (s: number) => void }) {
   const last = useRef(-1);
   useFrame(({ camera }, dt) => {
     const p = progress.current;
@@ -218,8 +234,16 @@ function CameraRig({ maze, progress, onProgress }: { maze: Maze; progress: Mutab
     if (Math.abs(p.current - p.target) < 0.0005) p.current = p.target;
     const pose = poseAt(maze, p.current);
     const fx = -Math.sin(pose.yaw), fz = -Math.cos(pose.yaw);
-    const bob = Math.sin(pose.bob * Math.PI) * 0.025;
-    camera.position.set(pose.x - fx * 0.3, 0.5 + bob, pose.z - fz * 0.3);
+    const bob = still.current ? 0 : Math.sin(pose.bob * Math.PI) * 0.025;
+    // Lean in toward the creature as the encounter opens.
+    let push = 0;
+    if (!still.current) {
+      for (const stop of maze.stops) {
+        if (stop.kind === 'encounter') push = Math.max(push, easeOut(seg(encounterT(stop, p.current), 0, 0.4)));
+      }
+    }
+    const back = 0.3 - push * 0.45;
+    camera.position.set(pose.x - fx * back, 0.5 + bob, pose.z - fz * back);
     camera.rotation.set(0, pose.yaw, 0);
     if (Math.abs(p.current - last.current) > 0.001) {
       last.current = p.current;
@@ -229,15 +253,15 @@ function CameraRig({ maze, progress, onProgress }: { maze: Maze; progress: Mutab
   return null;
 }
 
-export default function MazeScene({ maze, progress, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; onProgress: (s: number) => void }) {
+export default function MazeScene({ maze, progress, still, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean>; onProgress: (s: number) => void }) {
   return (
     <>
-      <color attach="background" args={['#121232']} />
-      <CameraRig maze={maze} progress={progress} onProgress={onProgress} />
+      <color attach="background" args={['#0b0c24']} />
+      <CameraRig maze={maze} progress={progress} still={still} onProgress={onProgress} />
       <MazeGeometry maze={maze} />
       <Frames maze={maze} />
-      <Creatures maze={maze} progress={progress} />
-      <BattleSwirl maze={maze} progress={progress} />
+      <Creatures maze={maze} progress={progress} still={still} />
+      <BattleSwirl maze={maze} progress={progress} still={still} />
     </>
   );
 }

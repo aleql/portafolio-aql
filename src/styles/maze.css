@@ -1,25 +1,43 @@
-/* Clay maze theme: navy command boxes and serif type over a posterized 3D corridor. */
+/* Clay maze theme: navy panels and serif type over a posterized 3D corridor.
+
+   Palette (WCAG 2.1 contrast, checked):
+     paper on panel 14.4:1 · cream on panel 12.3:1 · lav on panel 7.8:1
+     paper on ink 18.5:1  · lav border on ink 10.0:1 · focus on panel 10.4:1
+   Rule: text never sits directly on the 3D scene or the battle swirl; it is
+   always inside a solid panel or plate. */
 
 :root {
-  --mz-navy: #1f2370;
-  --mz-navy-deep: #121232;
-  --mz-lav: #8d90e0;
-  --mz-cream: #f3e6b8;
-  --mz-white: #fffaf0;
+  --mz-ink: #0b0c24;     /* page background, deepest shadow */
+  --mz-panel: #1b1f5e;   /* every text container */
+  --mz-raised: #272c85;  /* hovered panels */
+  --mz-lav: #b4b6f5;     /* borders, labels, secondary text */
+  --mz-cream: #f5e9c4;   /* accent text */
+  --mz-paper: #fffaf0;   /* primary text, inverted command background */
+  --mz-focus: #ffd166;   /* keyboard focus ring */
   --mz-serif: 'IM Fell English', 'Times New Roman', serif;
   --mz-sans: 'Archivo Narrow', 'Arial Narrow', sans-serif;
 }
 
 body.mz-body {
-  background: var(--mz-navy-deep);
+  background: var(--mz-ink);
   margin: 0;
   overflow-x: hidden;
 }
 
 .mz-root {
   position: relative;
-  color: var(--mz-white);
+  color: var(--mz-paper);
   font-family: var(--mz-serif);
+}
+
+.mz-root a {
+  color: inherit;
+}
+
+.mz-root :is(a, button):focus-visible,
+.cp-root :is(a, button):focus-visible {
+  outline: 3px solid var(--mz-focus);
+  outline-offset: 3px;
 }
 
 .mz-canvas {
@@ -36,7 +54,6 @@ body.mz-body {
   position: fixed;
   inset: 0;
   z-index: 2;
-  transition: transform 0.12s linear;
 }
 
 .mz-center {
@@ -52,20 +69,30 @@ body.mz-body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0 24px 48px;
+  padding: 0 24px 72px;
 }
 
-/* The basic Hylics UI element: a flat navy panel with a thin pale rim. */
+/* The basic UI element: a flat panel with a pale rim and a hard shadow. */
 .mz-box {
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
-  box-shadow: 4px 4px 0 var(--mz-navy-deep);
-  color: var(--mz-white);
+  box-shadow: 4px 4px 0 var(--mz-ink);
+  color: var(--mz-paper);
+}
+
+/* Small solid label for any short text that would otherwise sit on the scene. */
+.mz-plate {
+  display: inline-block;
+  background: var(--mz-panel);
+  border: 1px solid var(--mz-lav);
+  box-shadow: 3px 3px 0 var(--mz-ink);
+  padding: 3px 12px 5px;
+  color: var(--mz-cream);
 }
 
 .mz-title-card {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   justify-items: center;
   max-width: 900px;
 }
@@ -73,8 +100,6 @@ body.mz-body {
 .mz-kicker {
   font-style: italic;
   font-size: 18px;
-  color: var(--mz-cream);
-  text-shadow: 2px 2px 0 var(--mz-navy-deep);
 }
 
 .mz-title {
@@ -82,29 +107,34 @@ body.mz-body {
   font-weight: 400;
   font-size: clamp(36px, 6vw, 78px);
   line-height: 1;
-  color: var(--mz-white);
-  background: var(--mz-navy);
+  color: var(--mz-paper);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
   padding: 10px 26px 14px;
-  box-shadow: 6px 6px 0 var(--mz-navy-deep);
+  box-shadow: 6px 6px 0 var(--mz-ink);
 }
 
 .mz-subtitle {
-  font-size: clamp(16px, 1.6vw, 21px);
-  color: var(--mz-cream);
-  text-shadow: 2px 2px 0 var(--mz-navy-deep);
+  font-size: clamp(16px, 1.6vw, 20px);
 }
 
-.mz-scroll-hint {
+.mz-hint {
   font-style: italic;
-  font-size: 17px;
-  color: var(--mz-cream);
-  animation: mz-bob 1.6s ease-in-out infinite;
-  text-shadow: 2px 2px 0 var(--mz-navy-deep);
+  font-size: 16px;
+}
+
+.mz-walk-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 3;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  animation: mz-bob 1.8s ease-in-out infinite;
 }
 
 @keyframes mz-bob {
-  50% { transform: translateY(6px); }
+  50% { translate: 0 5px; }
 }
 
 /* Dialogue box (About). */
@@ -112,7 +142,7 @@ body.mz-body {
   max-width: 860px;
   padding: 18px 26px 20px;
   font-size: 18px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .mz-dialog p {
@@ -126,8 +156,8 @@ body.mz-body {
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--mz-white);
-  color: var(--mz-navy);
+  background: var(--mz-paper);
+  color: var(--mz-panel);
   padding: 2px 8px;
   margin-bottom: 10px;
 }
@@ -139,47 +169,87 @@ body.mz-body {
   color: var(--mz-cream);
 }
 
-/* Encounter screen layout, after the turn-based battle UI. */
+/* Warning shown while walking up to an encounter. */
+.mz-warning {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.mz-warning-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px 8px;
+  font-size: 22px;
+}
+
+.mz-warning-tag {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  background: var(--mz-focus);
+  color: var(--mz-ink);
+  padding: 2px 8px;
+}
+
+/* Encounter screen, after the turn-based battle UI. */
 .mz-battle {
   display: grid;
   grid-template-columns: 1fr minmax(0, 560px) 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
-    'banner banner banner'
+    'head head head'
     'info enemy .'
-    'party party commands';
-  gap: 18px;
-  padding: 18px 28px 26px;
+    'party party commands'
+    'hint hint hint';
+  gap: 16px 18px;
+  padding: 18px 28px 18px;
+}
+
+.mz-battle-head {
+  grid-area: head;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
 }
 
 .mz-banner {
-  grid-area: banner;
-  justify-self: center;
-  width: min(720px, 90%);
+  width: min(720px, 90vw);
+  margin: 0;
   text-align: center;
-  font-size: 26px;
+  font-weight: 400;
+  font-size: 28px;
   padding: 4px 16px 6px;
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
-  box-shadow: 4px 4px 0 var(--mz-navy-deep);
+  box-shadow: 4px 4px 0 var(--mz-ink);
+}
+
+.mz-battle-sub {
+  font-style: italic;
+  font-size: 17px;
 }
 
 .mz-enemy {
   grid-area: enemy;
   align-self: center;
-  display: grid;
-  gap: 10px;
-  justify-items: center;
 }
 
 .mz-enemy-frame {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border: 6px solid var(--mz-white);
-  outline: 3px solid var(--mz-navy-deep);
-  box-shadow: 10px 10px 0 rgba(18, 18, 50, 0.6);
-  background: var(--mz-navy-deep);
-  animation: mz-hover 3.4s ease-in-out infinite;
+  border: 6px solid var(--mz-paper);
+  outline: 3px solid var(--mz-ink);
+  box-shadow: 10px 10px 0 rgba(11, 12, 36, 0.7);
+  background: var(--mz-ink);
 }
 
 .mz-enemy-frame img,
@@ -190,25 +260,14 @@ body.mz-body {
   object-fit: cover;
 }
 
-@keyframes mz-hover {
-  50% { transform: translateY(-8px) rotate(-0.6deg); }
-}
-
-.mz-enemy-sub {
-  font-style: italic;
-  font-size: 19px;
-  color: var(--mz-white);
-  text-shadow: 2px 2px 0 var(--mz-navy-deep);
-}
-
 .mz-info {
   grid-area: info;
   align-self: center;
   justify-self: end;
   max-width: 340px;
   padding: 12px 16px;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .mz-info p {
@@ -231,49 +290,55 @@ body.mz-body {
 
 .mz-stat {
   display: grid;
+  align-content: start;
+  gap: 2px;
   min-width: 128px;
   padding: 6px 10px 8px;
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
   font-family: var(--mz-sans);
 }
 
 .mz-stat-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--mz-lav);
 }
 
 .mz-stat-value {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--mz-white);
+  color: var(--mz-paper);
 }
 
-/* Command menu: serif verbs with a pointing-glove cursor on hover. */
+/* Command menu. Hover and focus invert the entry (shape change, not only
+   colour) and show the pointing glove. */
 .mz-commands {
   grid-area: commands;
   justify-self: end;
   align-self: end;
   display: grid;
-  min-width: 190px;
-  padding: 10px 18px 12px 40px;
+  gap: 2px;
+  min-width: 200px;
+  padding: 10px 14px 12px 40px;
 }
 
 .mz-commands a {
   position: relative;
-  color: var(--mz-white);
+  display: block;
+  padding: 0 10px 2px;
+  color: var(--mz-paper);
   text-decoration: none;
   font-size: 24px;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: 0.04em;
 }
 
 .mz-commands a:hover,
 .mz-commands a:focus-visible {
-  color: var(--mz-cream);
-  outline: none;
+  background: var(--mz-paper);
+  color: var(--mz-panel);
 }
 
 .mz-commands a:hover::before,
@@ -282,15 +347,20 @@ body.mz-body {
   position: absolute;
   left: -30px;
   top: 0;
-  color: var(--mz-white);
+  color: var(--mz-paper);
 }
 
 .mz-commands-row {
   grid-area: auto;
   grid-auto-flow: column;
-  gap: 34px;
+  gap: 18px;
   justify-self: center;
   margin-top: 16px;
+}
+
+.mz-battle-hint {
+  grid-area: hint;
+  justify-self: center;
 }
 
 /* Persistent HUD. */
@@ -298,7 +368,10 @@ body.mz-body {
   position: fixed;
   top: 16px;
   left: 16px;
-  z-index: 3;
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
 }
 
 .mz-location {
@@ -317,89 +390,127 @@ body.mz-body {
   color: var(--mz-lav);
 }
 
+.mz-motion {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.mz-motion:hover {
+  background: var(--mz-raised);
+}
+
 .mz-route {
   position: fixed;
-  right: 18px;
+  right: 16px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 3;
+  z-index: 4;
   display: grid;
-  gap: 10px;
+  gap: 4px;
+  padding: 8px 6px;
 }
 
 .mz-route button {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
-  color: var(--mz-white);
+  color: var(--mz-paper);
   font-family: var(--mz-serif);
   font-size: 15px;
 }
 
 .mz-route-label {
+  position: absolute;
+  right: 34px;
   opacity: 0;
-  transform: translateX(6px);
-  transition: opacity 0.15s, transform 0.15s;
-  background: var(--mz-navy);
+  translate: 6px 0;
+  transition: opacity 0.15s, translate 0.15s;
+  background: var(--mz-panel);
   border: 1px solid var(--mz-lav);
+  box-shadow: 3px 3px 0 var(--mz-ink);
   padding: 1px 8px 3px;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .mz-route button:hover .mz-route-label,
 .mz-route button:focus-visible .mz-route-label,
 .mz-route button.active .mz-route-label {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
 }
 
 .mz-route-dot {
   width: 10px;
   height: 10px;
-  background: var(--mz-navy);
+  background: var(--mz-panel);
   border: 2px solid var(--mz-lav);
   transform: rotate(45deg);
 }
 
 .mz-route button.active .mz-route-dot {
+  width: 12px;
+  height: 12px;
   background: var(--mz-cream);
+  border-color: var(--mz-cream);
 }
 
 .mz-skip {
   position: fixed;
   top: 16px;
-  right: 18px;
+  right: 16px;
   z-index: 4;
-  color: var(--mz-cream);
   font-style: italic;
-  font-size: 15px;
-  text-shadow: 2px 2px 0 var(--mz-navy-deep);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.mz-skip:hover {
+  background: var(--mz-raised);
 }
 
 @media (max-width: 860px) {
   .mz-battle {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto auto;
-    grid-template-areas: 'banner' 'enemy' 'info' 'party' 'commands';
+    grid-template-rows: auto auto auto auto auto auto;
+    grid-template-areas: 'head' 'enemy' 'info' 'party' 'commands' 'hint';
     align-content: start;
-    gap: 12px;
-    padding: 64px 14px 20px;
+    gap: 10px;
+    padding: 64px 14px 16px;
   }
-  .mz-banner { font-size: 21px; }
-  .mz-info { justify-self: stretch; max-width: none; font-size: 14px; }
+  .mz-banner { font-size: 22px; }
+  .mz-battle-sub { font-size: 15px; }
+  .mz-info { justify-self: stretch; max-width: none; font-size: 15px; }
   .mz-info ul { display: none; }
   .mz-commands { justify-self: stretch; }
   .mz-commands-row { grid-auto-flow: row; gap: 4px; }
   .mz-stat { min-width: 0; flex: 1 1 40%; }
   .mz-route { display: none; }
   .mz-dialog { font-size: 16px; }
+  .mz-warning { top: 70px; width: calc(100vw - 28px); }
+  .mz-warning-box { font-size: 18px; }
+  .mz-location { display: none; }
+}
+
+/* Motion off (user toggle or OS setting): no idle animation, no slides. */
+.mz-still *,
+.mz-still *::before,
+.mz-still *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mz-enemy-frame, .mz-scroll-hint { animation: none; }
+  .mz-walk-hint { animation: none; }
 }
