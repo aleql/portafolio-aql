@@ -310,27 +310,27 @@ export const projects: Project[] = [
   {
     title: "Claws & Cue Balls",
     slug: "claws-cue-balls",
-    subtitle: "Unreal Billiards Roguelite",
-    description: "Billiards roguelite where cards bend the physics of each shot. Runs of tables with score targets, hazards and boss tables that change the rules.",
-    fullDescription: "Claws & Cue Balls combines billiards precision with a roguelite run structure. Each table has a score target and limited shots, cards modify how balls behave, and boss tables change the rules of the table itself.",
+    subtitle: "Unreal Billiards Roguelike Deckbuilder",
+    description: "Billiards roguelike deckbuilder in a noir cat casino. I designed the levels and built the C++ architecture, card system and trick-based scoring. Shown at the Guerrilla Game Festival.",
+    fullDescription: "A roguelike where billiards skill and deckbuilding meet: each table asks for a chip target within a shot budget, cards bend the physics, and each run ends at a boss table. Built by a team of three in Unreal Engine 5.8 as a master's thesis project.",
     details: [
-      "Game design of the run structure: tables, score targets, limited shots, rewards and boss tables",
-      "Level design of table layouts, obstacles and hazards",
-      "Physics-based billiards mechanics and table-state logic",
-      "Unreal Engine gameplay systems in C++ and Blueprint"
+      "Level design: master table plan, nine-slot hazard grid, blockout rules and intensity curves for five runs",
+      "Technical architecture and C++ systems programming",
+      "Card and effects system and trick-based scoring (chips × multiplier)",
+      "Data integration and authoring tools"
     ],
-    role: ["Game Designer", "Level Designer", "Gameplay Programmer"],
+    role: ["Game Designer", "Level Designer", "Programmer", "Systems Designer"],
     technologies: ["Unreal Engine 5", "C++", "Blueprint", "Physics Systems"],
     liveUrl: "https://valelizu.itch.io/claws-and-cue-balls",
     featured: true,
     images: [
-      "/portafolio-aql/projects/claws-cue-balls/gallery-1.png",
-      "/portafolio-aql/projects/claws-cue-balls/gallery-2.png"
+      "/portafolio-aql/projects/claws-cue-balls/cover.jpg",
+      "/portafolio-aql/projects/claws-cue-balls/table-hud.jpg"
     ],
     highlights: [
-      "Playable demo on itch.io",
-      "Table and boss level design",
-      "Physics-first gameplay systems"
+      "5 runs and 56 tables designed and charted",
+      "Card system and trick-based scoring in C++",
+      "Shown at the Guerrilla Game Festival"
     ],
     duration: "2025 - 2026"
   },

@@ -1,0 +1,712 @@
+{
+ "source": "Balance study v2, build 6154ef28 2026-10-10, 2000 simulated attempts per table",
+ "runs": [
+  {
+   "id": "Tutorial",
+   "theme": "Tutorial",
+   "boss": "Ganache",
+   "tables": [
+    {
+     "name": "Tutorial1",
+     "intensity": 1.0,
+     "target": 100,
+     "shots": 999,
+     "balls": 1,
+     "win": {
+      "Novato": 1.0,
+      "Intermedio": 1.0,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "Tutorial2",
+     "intensity": 1.0,
+     "target": 125,
+     "shots": 12,
+     "balls": 2,
+     "win": {
+      "Novato": 0.995,
+      "Intermedio": 1.0,
+      "Experto": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "Trap",
+   "theme": "Traps",
+   "boss": "Eclair",
+   "tables": [
+    {
+     "name": "TR_01",
+     "intensity": 2.3,
+     "target": 330,
+     "shots": 11,
+     "balls": 4,
+     "win": {
+      "Novato": 0.917,
+      "Intermedio": 0.995,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_02",
+     "intensity": 3.1,
+     "target": 450,
+     "shots": 13,
+     "balls": 5,
+     "win": {
+      "Novato": 0.904,
+      "Intermedio": 0.997,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_03",
+     "intensity": 3.8,
+     "target": 500,
+     "shots": 12,
+     "balls": 5,
+     "win": {
+      "Novato": 0.779,
+      "Intermedio": 0.982,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_04",
+     "intensity": 4.2,
+     "target": 630,
+     "shots": 14,
+     "balls": 6,
+     "win": {
+      "Novato": 0.779,
+      "Intermedio": 0.989,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_05",
+     "intensity": 4.6,
+     "target": 690,
+     "shots": 14,
+     "balls": 6,
+     "win": {
+      "Novato": 0.675,
+      "Intermedio": 0.978,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_06",
+     "intensity": 4.0,
+     "target": 780,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.702,
+      "Intermedio": 0.985,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_07",
+     "intensity": 4.4,
+     "target": 960,
+     "shots": 18,
+     "balls": 8,
+     "win": {
+      "Novato": 0.667,
+      "Intermedio": 0.985,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_08",
+     "intensity": 5.0,
+     "target": 1080,
+     "shots": 19,
+     "balls": 9,
+     "win": {
+      "Novato": 0.637,
+      "Intermedio": 0.99,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_09",
+     "intensity": 5.3,
+     "target": 1200,
+     "shots": 17,
+     "balls": 9,
+     "win": {
+      "Novato": 0.467,
+      "Intermedio": 0.961,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TR_10",
+     "intensity": 5.7,
+     "target": 1400,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.409,
+      "Intermedio": 0.958,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "TR_11",
+     "intensity": 5.6,
+     "target": 1600,
+     "shots": 19,
+     "balls": 11,
+     "win": {
+      "Novato": 0.331,
+      "Intermedio": 0.931,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "TR_Boss",
+     "intensity": 6.3,
+     "target": 1800,
+     "shots": 21,
+     "balls": 12,
+     "win": {
+      "Novato": 0.112,
+      "Intermedio": 0.799,
+      "Experto": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "MontBlanc",
+   "theme": "Frost",
+   "boss": "Mont Blanc",
+   "tables": [
+    {
+     "name": "MB_00",
+     "intensity": 3.7,
+     "target": 690,
+     "shots": 13,
+     "balls": 6,
+     "win": {
+      "Novato": 0.689,
+      "Intermedio": 0.985,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "MB_01",
+     "intensity": 4.5,
+     "target": 840,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.665,
+      "Intermedio": 0.983,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_02",
+     "intensity": 4.7,
+     "target": 875,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.635,
+      "Intermedio": 0.984,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "MB_03",
+     "intensity": 4.9,
+     "target": 1040,
+     "shots": 17,
+     "balls": 8,
+     "win": {
+      "Novato": 0.644,
+      "Intermedio": 0.982,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_04",
+     "intensity": 5.3,
+     "target": 1215,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.572,
+      "Intermedio": 0.981,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_05",
+     "intensity": 5.4,
+     "target": 1260,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.529,
+      "Intermedio": 0.97,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_06",
+     "intensity": 5.7,
+     "target": 1450,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.458,
+      "Intermedio": 0.969,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_07",
+     "intensity": 5.8,
+     "target": 1500,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.438,
+      "Intermedio": 0.961,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_10",
+     "intensity": 6.0,
+     "target": 1705,
+     "shots": 20,
+     "balls": 11,
+     "win": {
+      "Novato": 0.29,
+      "Intermedio": 0.935,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_08",
+     "intensity": 6.1,
+     "target": 1760,
+     "shots": 20,
+     "balls": 11,
+     "win": {
+      "Novato": 0.267,
+      "Intermedio": 0.926,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_09",
+     "intensity": 6.2,
+     "target": 1980,
+     "shots": 21,
+     "balls": 12,
+     "win": {
+      "Novato": 0.235,
+      "Intermedio": 0.912,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "MB_Boss",
+     "intensity": 6.8,
+     "target": 2100,
+     "shots": 22,
+     "balls": 12,
+     "win": {
+      "Novato": 0.069,
+      "Intermedio": 0.675,
+      "Experto": 0.984
+     }
+    }
+   ]
+  },
+  {
+   "id": "Time",
+   "theme": "Against the clock",
+   "boss": "Biscotti",
+   "tables": [
+    {
+     "name": "TM_01",
+     "intensity": 4.7,
+     "target": 780,
+     "shots": 13,
+     "balls": 6,
+     "win": {
+      "Novato": 0.447,
+      "Intermedio": 0.912,
+      "Experto": 0.997
+     }
+    },
+    {
+     "name": "TM_02",
+     "intensity": 5.5,
+     "target": 950,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.394,
+      "Intermedio": 0.916,
+      "Experto": 0.997
+     }
+    },
+    {
+     "name": "TM_03",
+     "intensity": 6.0,
+     "target": 990,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.343,
+      "Intermedio": 0.901,
+      "Experto": 0.996
+     }
+    },
+    {
+     "name": "TM_04",
+     "intensity": 5.8,
+     "target": 1170,
+     "shots": 17,
+     "balls": 8,
+     "win": {
+      "Novato": 0.367,
+      "Intermedio": 0.904,
+      "Experto": 0.998
+     }
+    },
+    {
+     "name": "TM_05",
+     "intensity": 6.6,
+     "target": 1210,
+     "shots": 16,
+     "balls": 8,
+     "win": {
+      "Novato": 0.254,
+      "Intermedio": 0.882,
+      "Experto": 0.997
+     }
+    },
+    {
+     "name": "TM_06",
+     "intensity": 6.6,
+     "target": 1410,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.259,
+      "Intermedio": 0.889,
+      "Experto": 0.997
+     }
+    },
+    {
+     "name": "TM_07",
+     "intensity": 7.2,
+     "target": 1460,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.199,
+      "Intermedio": 0.846,
+      "Experto": 0.996
+     }
+    },
+    {
+     "name": "TM_08",
+     "intensity": 7.3,
+     "target": 1680,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.142,
+      "Intermedio": 0.809,
+      "Experto": 0.995
+     }
+    },
+    {
+     "name": "TM_09",
+     "intensity": 7.4,
+     "target": 1730,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.068,
+      "Intermedio": 0.698,
+      "Experto": 0.986
+     }
+    },
+    {
+     "name": "TM_10",
+     "intensity": 7.7,
+     "target": 1960,
+     "shots": 20,
+     "balls": 11,
+     "win": {
+      "Novato": 0.05,
+      "Intermedio": 0.663,
+      "Experto": 0.989
+     }
+    },
+    {
+     "name": "TM_11",
+     "intensity": 7.8,
+     "target": 2020,
+     "shots": 20,
+     "balls": 11,
+     "win": {
+      "Novato": 0.048,
+      "Intermedio": 0.635,
+      "Experto": 0.979
+     }
+    },
+    {
+     "name": "TM_12",
+     "intensity": 7.8,
+     "target": 2270,
+     "shots": 21,
+     "balls": 12,
+     "win": {
+      "Novato": 0.03,
+      "Intermedio": 0.592,
+      "Experto": 0.984
+     }
+    },
+    {
+     "name": "TM_13",
+     "intensity": 8.2,
+     "target": 2340,
+     "shots": 20,
+     "balls": 12,
+     "win": {
+      "Novato": 0.021,
+      "Intermedio": 0.516,
+      "Experto": 0.972
+     }
+    },
+    {
+     "name": "TM_Boss",
+     "intensity": 9.2,
+     "target": 2400,
+     "shots": 20,
+     "balls": 12,
+     "win": {
+      "Novato": 0.002,
+      "Intermedio": 0.313,
+      "Experto": 0.949
+     }
+    }
+   ]
+  },
+  {
+   "id": "Tartufo",
+   "theme": "Finale",
+   "boss": "Don Tartufo",
+   "tables": [
+    {
+     "name": "TF_01",
+     "intensity": 4.3,
+     "target": 980,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.485,
+      "Intermedio": 0.938,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TF_02",
+     "intensity": 5.2,
+     "target": 1020,
+     "shots": 15,
+     "balls": 7,
+     "win": {
+      "Novato": 0.362,
+      "Intermedio": 0.9,
+      "Experto": 0.997
+     }
+    },
+    {
+     "name": "TF_03",
+     "intensity": 5.6,
+     "target": 1210,
+     "shots": 17,
+     "balls": 8,
+     "win": {
+      "Novato": 0.455,
+      "Intermedio": 0.955,
+      "Experto": 1.0
+     }
+    },
+    {
+     "name": "TF_04",
+     "intensity": 6.6,
+     "target": 1250,
+     "shots": 17,
+     "balls": 8,
+     "win": {
+      "Novato": 0.236,
+      "Intermedio": 0.926,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "TF_05",
+     "intensity": 6.9,
+     "target": 1450,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.142,
+      "Intermedio": 0.847,
+      "Experto": 0.999
+     }
+    },
+    {
+     "name": "TF_06",
+     "intensity": 7.3,
+     "target": 1500,
+     "shots": 18,
+     "balls": 9,
+     "win": {
+      "Novato": 0.064,
+      "Intermedio": 0.672,
+      "Experto": 0.988
+     }
+    },
+    {
+     "name": "TF_07",
+     "intensity": 8.0,
+     "target": 1720,
+     "shots": 20,
+     "balls": 10,
+     "win": {
+      "Novato": 0.04,
+      "Intermedio": 0.627,
+      "Experto": 0.988
+     }
+    },
+    {
+     "name": "TF_08",
+     "intensity": 8.2,
+     "target": 1770,
+     "shots": 19,
+     "balls": 10,
+     "win": {
+      "Novato": 0.028,
+      "Intermedio": 0.559,
+      "Experto": 0.973
+     }
+    },
+    {
+     "name": "TF_09",
+     "intensity": 8.3,
+     "target": 2010,
+     "shots": 21,
+     "balls": 11,
+     "win": {
+      "Novato": 0.011,
+      "Intermedio": 0.442,
+      "Experto": 0.966
+     }
+    },
+    {
+     "name": "TF_10",
+     "intensity": 8.6,
+     "target": 2070,
+     "shots": 20,
+     "balls": 11,
+     "win": {
+      "Novato": 0.004,
+      "Intermedio": 0.357,
+      "Experto": 0.948
+     }
+    },
+    {
+     "name": "TF_11",
+     "intensity": 8.7,
+     "target": 2320,
+     "shots": 22,
+     "balls": 12,
+     "win": {
+      "Novato": 0.004,
+      "Intermedio": 0.279,
+      "Experto": 0.934
+     }
+    },
+    {
+     "name": "TF_12",
+     "intensity": 8.9,
+     "target": 2380,
+     "shots": 21,
+     "balls": 12,
+     "win": {
+      "Novato": 0.001,
+      "Intermedio": 0.192,
+      "Experto": 0.867
+     }
+    },
+    {
+     "name": "TF_13",
+     "intensity": 8.9,
+     "target": 2650,
+     "shots": 22,
+     "balls": 13,
+     "win": {
+      "Novato": 0.003,
+      "Intermedio": 0.22,
+      "Experto": 0.884
+     }
+    },
+    {
+     "name": "TF_14",
+     "intensity": 9.2,
+     "target": 2930,
+     "shots": 24,
+     "balls": 14,
+     "win": {
+      "Novato": 0.0,
+      "Intermedio": 0.175,
+      "Experto": 0.879
+     }
+    },
+    {
+     "name": "TF_15",
+     "intensity": 9.4,
+     "target": 3220,
+     "shots": 25,
+     "balls": 15,
+     "win": {
+      "Novato": 0.001,
+      "Intermedio": 0.131,
+      "Experto": 0.859
+     }
+    },
+    {
+     "name": "TF_Boss",
+     "intensity": 9.6,
+     "target": 3300,
+     "shots": 24,
+     "balls": 15,
+     "win": {
+      "Novato": 0.0,
+      "Intermedio": 0.077,
+      "Experto": 0.75
+     }
+    }
+   ]
+  }
+ ]
+}

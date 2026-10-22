@@ -1,0 +1,700 @@
+/* Game case-study pages (#/game/:slug). Builds on maze.css tokens and
+   framed panels, and the chip/button styles in cv.css. */
+
+.gp > * {
+  max-width: 1160px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ===== Hero ===== */
+
+.gp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 40px;
+  align-items: center;
+  margin-top: 36px;
+  margin-bottom: 28px;
+}
+
+.gp-status {
+  font-style: italic;
+  font-size: 17px;
+  color: var(--mz-gold);
+}
+
+.gp-title {
+  margin: 10px 0 14px;
+  font-weight: 400;
+  font-size: clamp(42px, 5.4vw, 74px);
+  line-height: 1;
+  color: var(--mz-paper);
+}
+
+.gp-pitch {
+  margin: 0 0 18px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--mz-cream);
+}
+
+.gp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.gp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ===== Media ===== */
+
+.gp-media {
+  margin: 0;
+}
+
+.gp-media-frame {
+  padding: 7px;
+  background: var(--mz-panel-lo);
+  border: 1px solid var(--mz-gold);
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px var(--mz-panel-lo), 0 0 0 5px var(--mz-gold-dim), 0 16px 36px rgba(5, 4, 12, 0.55);
+}
+
+.gp-media-frame img,
+.gp-media-frame video {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  border-radius: 1px;
+}
+
+.gp-media figcaption {
+  margin-top: 12px;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--mz-lav);
+  text-align: center;
+}
+
+/* ===== Facts, glance, pillars ===== */
+
+.gp-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 0;
+  margin-bottom: 26px;
+}
+
+.gp-facts .mz-stat {
+  margin: 0;
+}
+
+.gp-facts dd {
+  margin: 0;
+}
+
+.gp-glance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.gp-glance-card {
+  padding: 18px 22px 20px;
+}
+
+.gp-glance-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mz-gold);
+}
+
+.gp-glance-card p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.gp-pillars {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+}
+
+.gp-pillars ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pillar;
+}
+
+.gp-pillars li {
+  counter-increment: pillar;
+  font-size: 19px;
+  font-style: italic;
+  color: var(--mz-cream);
+}
+
+.gp-pillars li::before {
+  content: counter(pillar, upper-roman) '.';
+  margin-right: 8px;
+  font-style: normal;
+  color: var(--mz-gold);
+}
+
+/* ===== Sections ===== */
+
+.gp-section {
+  margin-bottom: 72px;
+}
+
+.gp-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.gp-section-title h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 38px;
+}
+
+.gp-section-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: var(--mz-gold);
+}
+
+.gp-section-rule {
+  flex: 1;
+  height: 12px;
+  align-self: center;
+  background:
+    var(--mz-flourish-r) right center / 56px 12px no-repeat,
+    linear-gradient(var(--mz-gold-dim), var(--mz-gold-dim)) left center / calc(100% - 60px) 1px no-repeat;
+}
+
+.gp-two {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.gp-card {
+  padding: 20px 24px 22px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.gp-card h3 {
+  margin: 0 0 8px;
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--mz-gold);
+}
+
+.gp-card p {
+  margin: 0;
+}
+
+.gp-card .gp-media {
+  margin-bottom: 14px;
+}
+
+.gp-lead {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--mz-cream);
+}
+
+.gp-mywork .gp-lead {
+  margin: 0 0 14px;
+}
+
+.gp-list {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.gp-list li::marker {
+  color: var(--mz-gold);
+}
+
+.gp-output {
+  margin-top: 18px !important;
+  padding-top: 14px;
+  border-top: 1px solid var(--mz-line);
+  color: var(--mz-cream);
+}
+
+.gp-output .mz-speaker {
+  margin-right: 10px;
+}
+
+.gp-prose {
+  max-width: 780px;
+  margin: 0 0 26px;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.gp-prose p {
+  margin: 0 0 12px;
+}
+
+/* ===== Diagrams ===== */
+
+.gp-loops {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.gp-loops-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.gp-diagram {
+  padding: 18px 22px 24px;
+}
+
+.gp-diagram-title {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mz-gold);
+  margin-bottom: 8px;
+}
+
+/* Loop ring: steps sit on a circle; the SVG draws the ring and arrows. */
+.gp-ring {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.gp-loops-two .gp-ring {
+  width: min(100%, 440px);
+}
+
+.gp-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gp-ring-svg circle {
+  fill: none;
+  stroke: var(--mz-gold-dim);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.2 1.2;
+}
+
+.gp-ring-svg path {
+  fill: var(--mz-gold);
+}
+
+.gp-ring-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--mz-lav);
+}
+
+.gp-ring-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gp-ring-steps li {
+  position: absolute;
+  translate: -50% -50%;
+  width: 150px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--mz-panel) 0%, var(--mz-panel-lo) 100%);
+  border: 1px solid var(--mz-gold-dim);
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(5, 4, 12, 0.45);
+}
+
+.gp-ring-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--mz-gold);
+}
+
+.gp-ring-steps strong {
+  font-weight: 400;
+  font-size: 19px;
+}
+
+.gp-ring-steps span:last-child {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--mz-cream);
+}
+
+/* Flow: numbered steps that wrap, with a gold ending box. */
+.gp-flow-wrap {
+  margin-top: 16px;
+}
+
+.gp-flow {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px 22px;
+}
+
+.gp-flow li {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 12px;
+  background: rgba(21, 20, 31, 0.55);
+  border: 1px solid var(--mz-line);
+  border-radius: 2px;
+}
+
+.gp-flow li:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -17px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--mz-gold);
+}
+
+.gp-flow-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--mz-gold);
+}
+
+.gp-flow strong {
+  font-weight: 400;
+  font-size: 18px;
+}
+
+.gp-flow li span:last-child {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--mz-cream);
+}
+
+.gp-flow-ending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--mz-gold);
+  border-radius: 2px;
+  background: rgba(200, 169, 110, 0.08);
+}
+
+.gp-flow-ending-tag {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mz-gold);
+}
+
+.gp-flow-ending strong {
+  font-weight: 400;
+  font-size: 20px;
+}
+
+.gp-flow-ending span:last-child {
+  color: var(--mz-cream);
+}
+
+/* ===== Level design ===== */
+
+.gp-principles {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.gp-principles li {
+  padding: 14px 20px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--mz-cream);
+}
+
+.gp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.gp-table-wrap {
+  padding: 8px 20px 12px;
+  overflow-x: auto;
+}
+
+.gp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 17px;
+}
+
+.gp-table th,
+.gp-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--mz-line);
+}
+
+.gp-table thead th {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mz-gold);
+}
+
+.gp-table tbody th {
+  font-weight: 400;
+  color: var(--mz-gold);
+}
+
+.gp-table tbody tr:last-child th,
+.gp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ===== Systems ===== */
+
+.gp-systems {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.gp-system {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px 24px 22px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.gp-system p {
+  margin: 0;
+}
+
+.gp-system-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.gp-system-num {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--mz-gold);
+}
+
+.gp-system h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 23px;
+}
+
+.gp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gp-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gp-steps li > span:first-child {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 9px 5px;
+  border: 1px solid var(--mz-gold-dim);
+  border-radius: 2px;
+  background: rgba(200, 169, 110, 0.08);
+  color: var(--mz-cream);
+}
+
+.gp-steps-arrow {
+  color: var(--mz-gold);
+}
+
+.gp-focus {
+  font-size: 14px;
+  color: var(--mz-cream);
+  padding-top: 10px;
+  border-top: 1px solid var(--mz-line);
+}
+
+.gp-focus span {
+  display: block;
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mz-lav);
+  margin-bottom: 2px;
+}
+
+/* ===== Gallery and pager ===== */
+
+.gp-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+.gp-gallery-item {
+  text-decoration: none;
+}
+
+.gp-gallery-item:hover .gp-media-frame {
+  border-color: var(--mz-focus);
+}
+
+.gp-pager {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.gp-pager-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 22px 18px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.gp-pager-card:hover {
+  background: var(--mz-raised);
+}
+
+.gp-pager-next {
+  text-align: right;
+}
+
+.gp-pager-dir {
+  font-family: var(--mz-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mz-gold);
+}
+
+.gp-pager-title {
+  font-size: 22px;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 1000px) {
+  .gp-hero { grid-template-columns: 1fr; gap: 26px; }
+  .gp-facts { grid-template-columns: repeat(2, 1fr); }
+  .gp-glance { grid-template-columns: 1fr; }
+  .gp-loops-two,
+  .gp-systems { grid-template-columns: 1fr; }
+}
+
+/* On narrow screens the ring becomes a vertical list. */
+@media (max-width: 640px) {
+  .gp-two,
+  .gp-pager { grid-template-columns: 1fr; }
+  .gp-facts { grid-template-columns: 1fr; }
+  .gp-section-title h2 { font-size: 30px; }
+  .gp-ring { aspect-ratio: auto; width: 100%; }
+  .gp-ring-svg,
+  .gp-ring-center { display: none; }
+  .gp-ring-steps { display: grid; gap: 22px; }
+  .gp-ring-steps li { position: relative; left: auto !important; top: auto !important; translate: none; width: 100%; }
+  .gp-ring-steps li:not(:last-child)::after {
+    content: '↓';
+    position: absolute;
+    bottom: -21px;
+    left: 50%;
+    translate: -50% 0;
+    color: var(--mz-gold);
+  }
+  .gp-ring-steps li:last-child::after {
+    content: '↺ back to 1';
+    display: block;
+    margin-top: 6px;
+    font-family: var(--mz-sans);
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--mz-gold);
+  }
+  .gp-flow { grid-template-columns: 1fr; gap: 22px; }
+  .gp-flow li:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -21px; translate: -50% 0; }
+  .gp-pager-next { text-align: left; }
+}
