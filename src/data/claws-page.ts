@@ -19,6 +19,7 @@ export const clawsPage: GamePage = {
   ],
   links: [{ label: 'PLAY DEMO', href: 'https://valelizu.itch.io/claws-and-cue-balls' }],
   hero: { src: img('cover.jpg'), caption: 'Key art' },
+  backdrop: img('run-board.jpg'),
   numbers: [
     { value: '5', label: 'Runs, each ending in a boss' },
     { value: '56', label: 'Tables designed and charted' },
@@ -53,6 +54,10 @@ export const clawsPage: GamePage = {
     'Scoring and tricks: chips × a multiplier built from 12 tricks read from per-ball physics traces',
     'Data integration and authoring tools: data-driven content, a script importer, in-engine tutorial clip recording',
   ],
+  quote: {
+    text: 'Chips come from pocketing balls. The multiplier comes from how you pocketed them.',
+    note: 'Splitting score into two axes tied the deck you build to the shot you actually make.',
+  },
   output: 'A playable PC prototype with a tutorial, four campaign runs and bosses, meta progression and an exhibition demo, shown at two game fairs.',
   design: {
     intro: [

@@ -1,53 +1,160 @@
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { projects } from '../data/portfolio';
 import { GAME_SLUGS, getGamePage, type ChartId, type Diagram, type GameStep, type Media } from '../data/games';
 import { IntensityChart, SlotsDiagram, WinRateChart } from '../components/game/BalanceCharts';
 import { useClayBody } from '../components/clay/useClayBody';
-import ClayTopbar from '../components/clay/ClayTopbar';
 import '../styles/maze.css';
-import '../styles/clay-pages.css';
 import '../styles/cv.css';
 import '../styles/game-page.css';
 import '../styles/game-case.css';
+import '../styles/game-modern.css';
 
-function Section({ n, title, children }: { n: string; title: string; children: ReactNode }) {
+// Same motion preference as the maze: explicit choice first, then the OS.
+function prefersStill() {
+  const saved = localStorage.getItem('mz-motion');
+  if (saved) return saved === 'off';
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Fade sections in as they scroll into view.
+function useReveal(key: string, still: boolean) {
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('.rv')];
+    if (still) { els.forEach(el => el.classList.add('in')); return; }
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [key, still]);
+}
+
+// Highlights the chapter currently on screen.
+function useScrollSpy(ids: string[]) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    const onScroll = () => {
+      const line = window.innerHeight * 0.3;
+      let cur = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) cur = id;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [ids]);
+  return active;
+}
+
+// Counts a stat up from zero the first time it is seen.
+function CountUp({ value, still }: { value: string; still: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const match = value.match(/^([^\d]*)([\d,.]+)(.*)$/);
+  const [shown, setShown] = useState(still || !match ? value : value.replace(/[\d,.]+/, '0'));
+  useEffect(() => {
+    if (still || !match) { setShown(value); return; }
+    const target = Number(match[2].replace(/,/g, ''));
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1100);
+        const v = Math.round(target * (1 - (1 - k) ** 3));
+        setShown(`${match[1]}${v.toLocaleString('en-US')}${match[3]}`);
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value, still]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="gp-section">
-      <div className="gp-section-title">
-        <span className="gp-section-num" aria-hidden>{n}</span>
-        <h2>{title}</h2>
-        <span className="gp-section-rule" aria-hidden />
-      </div>
-      {children}
-    </section>
+    <span ref={ref} aria-label={value}>
+      <span aria-hidden>{shown}</span>
+    </span>
   );
 }
 
-function MediaFrame({ media, alt }: { media: Media; alt: string }) {
+function Head({ n, kicker, title, lead, id }: { n: string; kicker: string; title: string; lead?: ReactNode; id: string }) {
   return (
-    <figure className="gp-media">
-      <div className="gp-media-frame">
-        {media.video
-          ? <video src={media.src} autoPlay muted loop playsInline controls />
-          : <img src={media.src} alt={media.caption ?? alt} loading="lazy" />}
-      </div>
+    <div className="g-head rv">
+      <span className="g-kicker"><b>{n}</b> {kicker}</span>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {lead && <div className="g-lead">{lead}</div>}
+    </div>
+  );
+}
+
+// Clickable image that opens in the lightbox.
+function Shot({ media, alt, onOpen, className = '' }: { media: Media; alt: string; onOpen: (m: Media) => void; className?: string }) {
+  if (media.video) {
+    return (
+      <figure className={`g-shot ${className}`}>
+        <video src={media.src} autoPlay muted loop playsInline controls />
+        {media.caption && <figcaption>{media.caption}</figcaption>}
+      </figure>
+    );
+  }
+  return (
+    <figure className={`g-shot ${className}`}>
+      <button type="button" className="g-shot-btn" onClick={() => onOpen(media)} aria-label={`Enlarge: ${media.caption ?? alt}`}>
+        <img src={media.src} alt={media.caption ?? alt} loading="lazy" />
+        <span className="g-shot-zoom" aria-hidden>⤢</span>
+      </button>
       {media.caption && <figcaption>{media.caption}</figcaption>}
     </figure>
   );
 }
 
+function Lightbox({ media, onClose }: { media: Media | null; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!media) return;
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      prev?.focus();
+    };
+  }, [media, onClose]);
+  if (!media) return null;
+  return (
+    <div className="g-lightbox" role="dialog" aria-modal="true" aria-label={media.caption ?? 'Image'} onClick={onClose}>
+      <figure onClick={e => e.stopPropagation()}>
+        <img src={media.src} alt={media.caption ?? ''} />
+        {media.caption && <figcaption>{media.caption}</figcaption>}
+      </figure>
+      <button ref={closeRef} type="button" className="g-lightbox-close" onClick={onClose}>Close ✕</button>
+    </div>
+  );
+}
+
 // Loop diagram: steps placed around a ring with arrows between them.
 // Falls back to a vertical list on narrow screens (CSS).
-function LoopRing({ steps, label, size = 'lg' }: { steps: GameStep[]; label: string; size?: 'lg' | 'sm' }) {
+function LoopRing({ steps, label }: { steps: GameStep[]; label: string }) {
   const n = steps.length;
-  const R = 41; // ring radius as % of the box
+  const R = 41;
   const pos = (i: number, offset = 0) => {
     const a = ((i + offset) / n) * Math.PI * 2 - Math.PI / 2;
     return { x: 50 + Math.cos(a) * R, y: 50 + Math.sin(a) * R, deg: (a * 180) / Math.PI };
   };
   return (
-    <figure className={`gp-ring gp-ring-${size}`} aria-label={label}>
+    <figure className="gp-ring" aria-label={label}>
       <svg className="gp-ring-svg" viewBox="0 0 100 100" aria-hidden>
         <circle cx="50" cy="50" r={R} />
         {steps.map((_, i) => {
@@ -87,8 +194,8 @@ function Steps({ steps }: { steps: string[] }) {
 
 function DiagramView({ d }: { d: Diagram }) {
   return (
-    <figure className={`mz-box gp-diagram gp-dg gp-dg-${d.kind}`}>
-      <div className="gp-diagram-title">{d.title}</div>
+    <figure className={`g-card g-panel gp-dg gp-dg-${d.kind} rv`}>
+      <div className="g-panel-title">{d.title}</div>
       <div className="gp-dg-groups">
         {d.groups.map(g => (
           <section key={g.label} className="gp-dg-group">
@@ -119,22 +226,24 @@ function DiagramView({ d }: { d: Diagram }) {
 }
 
 function Chart({ id }: { id: ChartId }) {
+  const title = { intensity: 'Campaign intensity', winrate: 'Simulated win rate by run', slots: 'Master table plan' }[id];
   return (
-    <div className="mz-box gp-diagram gp-chart">
-      {id === 'intensity' && <><div className="gp-diagram-title">Campaign intensity</div><IntensityChart /></>}
-      {id === 'winrate' && <><div className="gp-diagram-title">Simulated win rate by run</div><WinRateChart /></>}
-      {id === 'slots' && <><div className="gp-diagram-title">Master table plan</div><SlotsDiagram /></>}
+    <div className="g-card g-panel rv">
+      <div className="g-panel-title">{title}</div>
+      {id === 'intensity' && <IntensityChart />}
+      {id === 'winrate' && <WinRateChart />}
+      {id === 'slots' && <SlotsDiagram />}
     </div>
   );
 }
 
-function Stats({ items }: { items: { value: string; label: string }[] }) {
+function Numbers({ items, still, compact }: { items: { value: string; label: string }[]; still: boolean; compact?: boolean }) {
   return (
-    <dl className="gp-numbers">
+    <dl className={`g-numbers${compact ? ' g-numbers-compact' : ''} rv`}>
       {items.map(s => (
         <div key={s.label}>
+          <dd><CountUp value={s.value} still={still} /></dd>
           <dt>{s.label}</dt>
-          <dd>{s.value}</dd>
         </div>
       ))}
     </dl>
@@ -144,334 +253,436 @@ function Stats({ items }: { items: { value: string; label: string }[] }) {
 export default function GamePage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const project = projects.find(p => p.slug === slug);
+  const [still] = useState(prefersStill);
+  const [lightbox, setLightbox] = useState<Media | null>(null);
+  const open = useCallback((m: Media) => setLightbox(m), []);
+  const close = useCallback(() => setLightbox(null), []);
   useClayBody();
 
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [slug]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [slug]);
 
-  if (!project) {
+  const g = project ? getGamePage(project) : null;
+
+  const chapters = useMemo(() => {
+    if (!g) return [];
+    return [
+      { id: 'overview', label: 'Overview', on: true },
+      { id: 'my-work', label: 'My work', on: g.myWork.length > 0 },
+      { id: 'design', label: 'Game design', on: !!g.design },
+      { id: 'levels', label: 'Level design', on: !!g.levels },
+      { id: 'balance', label: 'Balance', on: !!g.balance },
+      { id: 'systems', label: 'Systems', on: !!g.systems?.length },
+      { id: 'development', label: 'Development', on: !!g.history },
+      { id: 'public', label: 'In public', on: !!g.exhibited },
+      ...(g.sections ?? []).map((s, i) => ({ id: `extra-${i}`, label: s.heading, on: true })),
+      { id: 'gallery', label: 'Gallery', on: !!g.gallery?.length },
+    ].filter(c => c.on);
+  }, [g]);
+  const ids = useMemo(() => chapters.map(c => c.id), [chapters]);
+  const active = useScrollSpy(ids);
+  useReveal(slug, still);
+
+  if (!project || !g) {
     return (
-      <div className="cp-root">
-        <ClayTopbar />
-        <section className="cp-hero">
-          <h1 className="cp-title">Nothing down this corridor</h1>
-          <p className="cp-pitch">No project matches "{slug}".</p>
-        </section>
+      <div className="g">
+        <div className="g-wrap g-missing">
+          <h1>Nothing down this corridor</h1>
+          <p>No project matches "{slug}".</p>
+          <Link to="/" className="cv-btn cv-btn-gold">Back to the maze</Link>
+        </div>
       </div>
     );
   }
 
-  const g = getGamePage(project);
   const order = GAME_SLUGS.includes(slug) ? GAME_SLUGS : projects.filter(p => !p.hidden).map(p => p.slug);
   const idx = order.indexOf(slug);
-  const prev = projects.find(p => p.slug === order[(idx - 1 + order.length) % order.length]);
   const next = projects.find(p => p.slug === order[(idx + 1) % order.length]);
+  const nextPage = next ? getGamePage(next) : null;
 
-  // Number sections in the order they actually appear.
-  let n = 0;
-  const num = () => String(++n).padStart(2, '0');
+  const num = (id: string) => String(ids.indexOf(id) + 1).padStart(2, '0');
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  };
+  const featured = g.systems?.filter(s => s.media) ?? [];
+  const plain = g.systems?.filter(s => !s.media) ?? [];
 
   return (
-    <div className="cp-root gp">
-      <ClayTopbar />
-
-      <header className="gp-hero">
-        <div className="gp-hero-text">
-          <div className="gp-status">{g.status}</div>
-          <h1 className="gp-title">{g.title}</h1>
-          <p className="gp-pitch">{g.pitch}</p>
-          <div className="gp-tags">
-            {g.tags.map(t => <span key={t} className="cv-chip">{t}</span>)}
-          </div>
-          {g.links.length > 0 && (
-            <div className="gp-actions">
+    <div className={`g${still ? ' g-still' : ''}`}>
+      {/* ===== Hero ===== */}
+      <header className="g-hero">
+        <div className="g-hero-bg" aria-hidden>
+          {g.backdrop
+            ? <img src={g.backdrop} alt="" />
+            : g.hero?.video
+              ? <video src={g.hero.src} autoPlay={!still} muted loop playsInline />
+              : g.hero && <img src={g.hero.src} alt="" />}
+        </div>
+        <div className="g-wrap g-hero-top">
+          <Link to="/" className="g-ghost">← Maze</Link>
+          <Link to="/cv" className="g-ghost">CV view</Link>
+        </div>
+        <div className="g-wrap g-hero-body">
+          <div className="g-hero-copy">
+            <span className="g-pill"><span className="g-dot" aria-hidden /> {g.status}</span>
+            <h1 className="g-title">{g.title}</h1>
+            <p className="g-pitch">{g.pitch}</p>
+            <div className="g-actions">
               {g.links.map((l, i) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={`cv-btn${i === 0 ? ' cv-btn-gold' : ''}`}>
-                  {l.label} ↗
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={`g-btn${i === 0 ? ' g-btn-gold' : ''}`}>
+                  {l.label} <span aria-hidden>↗</span>
                 </a>
               ))}
+              <a href="#overview" onClick={go('overview')} className="g-btn">Read the case study <span aria-hidden>↓</span></a>
             </div>
-          )}
+          </div>
+          <dl className="g-hero-facts">
+            {g.facts.map(f => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        {g.hero && <MediaFrame media={g.hero} alt={`${g.title} screenshot`} />}
       </header>
 
-      <dl className="gp-facts">
-        {g.facts.map(f => (
-          <div key={f.label} className="mz-stat">
-            <dt className="mz-stat-label">{f.label}</dt>
-            <dd className="mz-stat-value">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {g.glance && (
-        <div className="gp-glance">
-          {g.glance.map(c => (
-            <div key={c.title} className="mz-box gp-glance-card">
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {g.numbers && <Stats items={g.numbers} />}
-
-      {g.pillars && (g.pillarNotes ? (
-        <section className="gp-pillar-cards" aria-label="Design pillars">
-          <span className="mz-speaker">Design pillars</span>
+      {/* ===== Chapter bar ===== */}
+      <nav className="g-chapters" aria-label="Chapters">
+        <div className="g-wrap g-chapters-inner">
+          <span className="g-chapters-title">{g.title}</span>
           <ol>
-            {g.pillars.map((p, i) => (
-              <li key={p} className="mz-box">
-                <strong>{p}</strong>
-                {g.pillarNotes?.[i] && <span>{g.pillarNotes[i]}</span>}
+            {chapters.map(c => (
+              <li key={c.id}>
+                <a href={`#${c.id}`} onClick={go(c.id)} className={active === c.id ? 'active' : ''} aria-current={active === c.id ? 'true' : undefined}>
+                  {c.label}
+                </a>
               </li>
             ))}
           </ol>
-        </section>
-      ) : (
-        <div className="gp-pillars" aria-label="Design pillars">
-          <span className="mz-speaker">Design pillars</span>
-          <ol>
-            {g.pillars.map(p => <li key={p}>{p}</li>)}
-          </ol>
-        </div>
-      ))}
-
-      <Section n={num()} title="About the game">
-        <div className="gp-two">
-          <div className="mz-box gp-card">
-            <h3>Concept</h3>
-            <p>{g.about.concept}</p>
-          </div>
-          {g.about.context && (
-            <div className="mz-box gp-card">
-              <h3>Context</h3>
-              <p>{g.about.context}</p>
-            </div>
+          {g.links[0] && (
+            <a href={g.links[0].href} target="_blank" rel="noopener noreferrer" className="g-btn g-btn-gold g-btn-sm">{g.links[0].label} ↗</a>
           )}
         </div>
-      </Section>
+      </nav>
 
-      {g.myWork.length > 0 && (
-        <Section n={num()} title="My work">
-          <div className="mz-box gp-card gp-mywork">
-            {g.myWorkIntro && <p className="gp-lead">{g.myWorkIntro}</p>}
-            <ul className="gp-list">
-              {g.myWork.map(w => <li key={w}>{w}</li>)}
-            </ul>
-            {g.output && (
-              <p className="gp-output"><span className="mz-speaker">Output</span> {g.output}</p>
+      <main>
+        {/* ===== Overview ===== */}
+        <section id="overview" className="g-section" aria-labelledby="overview-title">
+          <div className="g-wrap">
+            <Head id="overview" n={num('overview')} kicker="Overview" title="The game" />
+            {g.numbers && <Numbers items={g.numbers} still={still} />}
+            <div className="g-bento">
+              <article className="g-card g-bento-concept rv">
+                <h3>Concept</h3>
+                <p>{g.about.concept}</p>
+                {g.tags.length > 0 && <ul className="g-tags">{g.tags.map(t => <li key={t}>{t}</li>)}</ul>}
+              </article>
+              {g.glance?.map(c => (
+                <article key={c.title} className="g-card g-bento-small rv">
+                  <h3>{c.title}</h3>
+                  <p>{c.body}</p>
+                </article>
+              ))}
+              {g.about.context && (
+                <article className="g-card g-bento-small rv">
+                  <h3>Context</h3>
+                  <p>{g.about.context}</p>
+                </article>
+              )}
+            </div>
+
+            {g.pillars && (
+              <div className="g-pillars rv" aria-label="Design pillars">
+                <h3 className="g-subhead">Design pillars</h3>
+                <ol>
+                  {g.pillars.map((p, i) => (
+                    <li key={p}>
+                      <span className="g-pillar-num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                      <strong>{p}</strong>
+                      {g.pillarNotes?.[i] && <span>{g.pillarNotes[i]}</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             )}
           </div>
-        </Section>
-      )}
+        </section>
 
-      {g.design && (
-        <Section n={num()} title="Game design">
-          <div className="gp-prose">
-            {g.design.intro.map(p => <p key={p}>{p}</p>)}
-          </div>
-
-          {(g.design.coreLoop || g.design.metaLoop) && (
-            <div className={`gp-loops${g.design.metaLoop ? ' gp-loops-two' : ''}`}>
-              {g.design.coreLoop && (
-                <div className="mz-box gp-diagram">
-                  <div className="gp-diagram-title">Core loop</div>
-                  <LoopRing steps={g.design.coreLoop} label="Core loop" />
-                </div>
-              )}
-              {g.design.metaLoop && (
-                <div className="mz-box gp-diagram">
-                  <div className="gp-diagram-title">Meta progression</div>
-                  <LoopRing steps={g.design.metaLoop} label="Meta loop" />
-                </div>
-              )}
-            </div>
-          )}
-
-          {g.design.flow && (
-            <div className="mz-box gp-diagram gp-flow-wrap">
-              <div className="gp-diagram-title">Flow of a run</div>
-              <ol className="gp-flow">
-                {g.design.flow.steps.map((s, i) => (
-                  <li key={s.title}>
-                    <span className="gp-flow-num">{i + 1}</span>
-                    <strong>{s.title}</strong>
-                    <span>{s.detail}</span>
+        {/* ===== My work ===== */}
+        {g.myWork.length > 0 && (
+          <section id="my-work" className="g-section g-section-alt" aria-labelledby="my-work-title">
+            <div className="g-wrap g-split">
+              <div className="g-split-side">
+                <Head id="my-work" n={num('my-work')} kicker="My work" title="What I built" lead={g.myWorkIntro && <p>{g.myWorkIntro}</p>} />
+                {g.output && (
+                  <div className="g-output rv">
+                    <span>Outcome</span>
+                    <p>{g.output}</p>
+                  </div>
+                )}
+              </div>
+              <ol className="g-worklist">
+                {g.myWork.map((w, i) => (
+                  <li key={w} className="rv" style={{ '--d': `${i * 50}ms` } as CSSProperties}>
+                    <span aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                    <p>{w}</p>
                   </li>
                 ))}
               </ol>
-              {g.design.flow.ending && (
-                <div className="gp-flow-ending">
-                  <span className="gp-flow-ending-tag">Finally</span>
-                  <strong>{g.design.flow.ending.title}</strong>
-                  <span>{g.design.flow.ending.detail}</span>
+            </div>
+          </section>
+        )}
+
+        {g.quote && (
+          <section className="g-quote rv" aria-label="Key design insight">
+            <div className="g-wrap">
+              <blockquote>
+                <p>“{g.quote.text}”</p>
+                {g.quote.note && <footer>{g.quote.note}</footer>}
+              </blockquote>
+            </div>
+          </section>
+        )}
+
+        {/* ===== Game design ===== */}
+        {g.design && (
+          <section id="design" className="g-section" aria-labelledby="design-title">
+            <div className="g-wrap">
+              <Head id="design" n={num('design')} kicker="Game design" title="Loops and structure" lead={g.design.intro.map(p => <p key={p}>{p}</p>)} />
+              {(g.design.coreLoop || g.design.metaLoop) && (
+                <div className={`g-loops${g.design.coreLoop && g.design.metaLoop ? ' g-loops-two' : ''}`}>
+                  {g.design.coreLoop && (
+                    <div className="g-card g-panel rv">
+                      <div className="g-panel-title">Core loop</div>
+                      <LoopRing steps={g.design.coreLoop} label="Core loop" />
+                    </div>
+                  )}
+                  {g.design.metaLoop && (
+                    <div className="g-card g-panel rv">
+                      <div className="g-panel-title">Meta progression</div>
+                      <LoopRing steps={g.design.metaLoop} label="Meta loop" />
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
-
-          {g.design.diagrams?.map(d => <DiagramView key={d.title} d={d} />)}
-        </Section>
-      )}
-
-      {g.levels && (
-        <Section n={num()} title="Level design">
-          <p className="gp-prose gp-lead">{g.levels.intro}</p>
-          {g.levels.principles && (
-            <ul className="gp-principles">
-              {g.levels.principles.map(p => <li key={p} className="mz-box">{p}</li>)}
-            </ul>
-          )}
-          {(g.levels.charts || g.levels.rules) && (
-            <div className={g.levels.rules ? 'gp-split' : undefined}>
-              {g.levels.charts?.map(c => <Chart key={c} id={c} />)}
-              {g.levels.rules && (
-                <div className="mz-box gp-card gp-rules">
-                  <h3>{g.levels.rules.title}</h3>
-                  <ol>{g.levels.rules.items.map(r => <li key={r}>{r}</li>)}</ol>
+              {g.design.flow && (
+                <div className="g-card g-panel rv">
+                  <div className="g-panel-title">Flow of a run</div>
+                  <ol className="gp-flow">
+                    {g.design.flow.steps.map((s, i) => (
+                      <li key={s.title}>
+                        <span className="gp-flow-num">{i + 1}</span>
+                        <strong>{s.title}</strong>
+                        <span>{s.detail}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  {g.design.flow.ending && (
+                    <div className="gp-flow-ending">
+                      <span className="gp-flow-ending-tag">Finally</span>
+                      <strong>{g.design.flow.ending.title}</strong>
+                      <span>{g.design.flow.ending.detail}</span>
+                    </div>
+                  )}
                 </div>
               )}
+              {g.design.diagrams?.map(d => <DiagramView key={d.title} d={d} />)}
             </div>
-          )}
-          {g.levels.diagrams?.map(d => <DiagramView key={d.title} d={d} />)}
-          {g.levels.formula && (
-            <div className="mz-box gp-card gp-formula">
-              <h3>{g.levels.formula.title}</h3>
-              <code>{g.levels.formula.expr}</code>
-              <p>{g.levels.formula.detail}</p>
-            </div>
-          )}
-          {g.levels.items && (
-            <div className="gp-cards">
-              {g.levels.items.map(l => (
-                <article key={l.name} className="mz-box gp-card">
-                  {l.media && <MediaFrame media={l.media} alt={l.name} />}
-                  <h3>{l.name}</h3>
-                  <p>{l.detail}</p>
-                </article>
-              ))}
-            </div>
-          )}
-          {g.levels.table && (
-            <div className="mz-box gp-table-wrap">
-              <table className="gp-table">
-                <thead>
-                  <tr>{g.levels.table.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {g.levels.table.rows.map(r => (
-                    <tr key={r.join('|')}>
-                      {r.map((c, i) => i === 0 ? <th key={i} scope="row">Level {c}</th> : <td key={i}>{c}</td>)}
-                    </tr>
+          </section>
+        )}
+
+        {/* ===== Level design ===== */}
+        {g.levels && (
+          <section id="levels" className="g-section g-section-alt" aria-labelledby="levels-title">
+            <div className="g-wrap">
+              <Head id="levels" n={num('levels')} kicker="Level design" title="Tables as encounters" lead={<p>{g.levels.intro}</p>} />
+              {g.levels.principles && (
+                <ul className="g-principles rv">
+                  {g.levels.principles.map((p, i) => (
+                    <li key={p}><span aria-hidden>{String(i + 1).padStart(2, '0')}</span>{p}</li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Section>
-      )}
-
-      {g.balance && (
-        <Section n={num()} title="Pacing and balance">
-          <div className="gp-prose">{g.balance.intro.map(p => <p key={p}>{p}</p>)}</div>
-          {g.balance.stats && <Stats items={g.balance.stats} />}
-          {g.balance.charts.map(c => <Chart key={c} id={c} />)}
-        </Section>
-      )}
-
-      {g.systems && (
-        <Section n={num()} title="Systems">
-          {g.systemsIntro && <p className="gp-prose gp-lead">{g.systemsIntro}</p>}
-          <div className="gp-systems">
-            {g.systems.map((s, i) => (
-              <article key={s.title} className="mz-box gp-system">
-                <div className="gp-system-head">
-                  <span className="gp-system-num">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{s.title}</h3>
+                </ul>
+              )}
+              {g.levels.items && (
+                <div className="g-runs">
+                  {g.levels.items.map(l => (
+                    <article key={l.name} className={`g-card g-run rv${l.media ? '' : ' g-run-text'}`}>
+                      {l.media && <Shot media={l.media} alt={l.name} onOpen={open} className="g-run-media" />}
+                      <div className="g-run-body">
+                        <h3>{l.name}</h3>
+                        <p>{l.detail}</p>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-                {s.media && <MediaFrame media={s.media} alt={s.title} />}
-                <p>{s.body}</p>
-                {s.steps && <Steps steps={s.steps} />}
-                {s.focus && <p className="gp-focus"><span>Implementation focus</span>{s.focus}</p>}
-              </article>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {g.history && (
-        <Section n={num()} title="Development">
-          {g.history.intro && <p className="gp-prose gp-lead">{g.history.intro}</p>}
-          {g.history.stats && <Stats items={g.history.stats} />}
-          <ol className="gp-timeline">
-            {g.history.milestones.map(m => (
-              <li key={m.label}>
-                <span className="gp-timeline-node" aria-hidden />
-                <article className="mz-box gp-milestone">
-                  <div className="gp-milestone-text">
-                    <div className="gp-milestone-meta"><strong>{m.label}</strong><span>{m.date}</span></div>
-                    <h3>{m.title}</h3>
-                    <p>{m.detail}</p>
-                  </div>
-                  {m.media && <MediaFrame media={m.media} alt={m.title} />}
-                </article>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      )}
-
-      {g.exhibited && (
-        <Section n={num()} title={g.exhibited.title}>
-          <div className="gp-exhibit">
-            <div className="mz-box gp-card">
-              {g.exhibited.body.map(p => <p key={p}>{p}</p>)}
+              )}
+              {(g.levels.charts || g.levels.rules) && (
+                <div className={g.levels.rules ? 'g-two-one' : undefined}>
+                  {g.levels.charts?.map(c => <Chart key={c} id={c} />)}
+                  {g.levels.rules && (
+                    <div className="g-card g-panel g-rules rv">
+                      <div className="g-panel-title">Blockout rules</div>
+                      <h3>{g.levels.rules.title}</h3>
+                      <ol>{g.levels.rules.items.map(r => <li key={r}>{r}</li>)}</ol>
+                    </div>
+                  )}
+                </div>
+              )}
+              {g.levels.diagrams?.map(d => <DiagramView key={d.title} d={d} />)}
+              {g.levels.formula && (
+                <div className="g-card g-formula rv">
+                  <div className="g-panel-title">{g.levels.formula.title}</div>
+                  <code>{g.levels.formula.expr}</code>
+                  <p>{g.levels.formula.detail}</p>
+                </div>
+              )}
+              {g.levels.table && (
+                <div className="g-card g-panel rv">
+                  <table className="gp-table">
+                    <thead>
+                      <tr>{g.levels.table.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {g.levels.table.rows.map(r => (
+                        <tr key={r.join('|')}>
+                          {r.map((c, i) => i === 0 ? <th key={i} scope="row">Level {c}</th> : <td key={i}>{c}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-            {g.exhibited.media.map(m => <MediaFrame key={m.src} media={m} alt={m.caption ?? g.title} />)}
-          </div>
-        </Section>
-      )}
+          </section>
+        )}
 
-      {g.sections?.map(sec => (
-        <Section key={sec.heading} n={num()} title={sec.heading}>
-          <div className="mz-box gp-card">
-            <p>{sec.body}</p>
-          </div>
-        </Section>
-      ))}
+        {/* ===== Balance ===== */}
+        {g.balance && (
+          <section id="balance" className="g-section" aria-labelledby="balance-title">
+            <div className="g-wrap">
+              <Head id="balance" n={num('balance')} kicker="Pacing and balance" title="Charted before playtesting" lead={g.balance.intro.map(p => <p key={p}>{p}</p>)} />
+              {g.balance.stats && <Numbers items={g.balance.stats} still={still} compact />}
+              {g.balance.charts.map(c => <Chart key={c} id={c} />)}
+            </div>
+          </section>
+        )}
 
-      {g.gallery && g.gallery.length > 0 && (
-        <Section n={num()} title="Gallery">
-          <div className="gp-gallery">
-            {g.gallery.map((m, i) => (
-              <a key={m.src} href={m.src} target="_blank" rel="noopener noreferrer" className="gp-gallery-item">
-                <MediaFrame media={m} alt={`${g.title} screenshot ${i + 1}`} />
-              </a>
-            ))}
-          </div>
-        </Section>
-      )}
+        {/* ===== Systems ===== */}
+        {g.systems && g.systems.length > 0 && (
+          <section id="systems" className="g-section g-section-alt" aria-labelledby="systems-title">
+            <div className="g-wrap">
+              <Head id="systems" n={num('systems')} kicker="Systems" title="How it's built" lead={g.systemsIntro && <p>{g.systemsIntro}</p>} />
+              <div className="g-features">
+                {featured.map((s, i) => (
+                  <article key={s.title} className={`g-feature rv${i % 2 ? ' g-feature-flip' : ''}`}>
+                    <Shot media={s.media!} alt={s.title} onOpen={open} className="g-feature-media" />
+                    <div className="g-feature-body">
+                      <span className="g-feature-num">{String(i + 1).padStart(2, '0')}</span>
+                      <h3>{s.title}</h3>
+                      <p>{s.body}</p>
+                      {s.steps && <Steps steps={s.steps} />}
+                      {s.focus && <p className="g-focus"><span>Implementation</span>{s.focus}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {plain.length > 0 && (
+                <div className="g-plain-systems">
+                  {plain.map((s, i) => (
+                    <article key={s.title} className="g-card g-panel rv">
+                      <span className="g-feature-num">{String(featured.length + i + 1).padStart(2, '0')}</span>
+                      <h3>{s.title}</h3>
+                      <p>{s.body}</p>
+                      {s.steps && <Steps steps={s.steps} />}
+                      {s.focus && <p className="g-focus"><span>Implementation</span>{s.focus}</p>}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
-      {g.credits && <p className="cp-credits">{g.credits}</p>}
+        {/* ===== Development ===== */}
+        {g.history && (
+          <section id="development" className="g-section" aria-labelledby="development-title">
+            <div className="g-wrap">
+              <Head id="development" n={num('development')} kicker="Development" title="From prototype to demo" lead={g.history.intro && <p>{g.history.intro}</p>} />
+              {g.history.stats && <Numbers items={g.history.stats} still={still} compact />}
+              <ol className="g-timeline">
+                {g.history.milestones.map((m, i) => (
+                  <li key={m.label} className="rv" style={{ '--d': `${i * 70}ms` } as CSSProperties}>
+                    <span className="g-timeline-dot" aria-hidden />
+                    <article className="g-card g-milestone">
+                      {m.media
+                        ? <Shot media={m.media} alt={m.title} onOpen={open} className="g-milestone-media" />
+                        : <div className="g-milestone-media g-milestone-empty" aria-hidden><span>No capture</span></div>}
+                      <div className="g-milestone-body">
+                        <div className="g-milestone-meta"><b>{m.label}</b><span>{m.date}</span></div>
+                        <h3>{m.title}</h3>
+                        <p>{m.detail}</p>
+                      </div>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
 
-      <nav className="gp-pager" aria-label="Other games">
-        {prev && (
-          <Link to={`/game/${prev.slug}`} className="mz-box gp-pager-card">
-            <span className="gp-pager-dir">← Previous</span>
-            <span className="gp-pager-title">{prev.title}</span>
+        {/* ===== In public ===== */}
+        {g.exhibited && (
+          <section id="public" className="g-section g-section-alt" aria-labelledby="public-title">
+            <div className="g-wrap">
+              <Head id="public" n={num('public')} kicker="In public" title={g.exhibited.title} />
+              <div className="g-exhibit">
+                <div className="g-card g-exhibit-text rv">
+                  {g.exhibited.body.map(p => <p key={p}>{p}</p>)}
+                </div>
+                {g.exhibited.media.map(m => <Shot key={m.src} media={m} alt={m.caption ?? g.title} onOpen={open} className="g-exhibit-media rv" />)}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {g.sections?.map((sec, i) => (
+          <section key={sec.heading} id={`extra-${i}`} className="g-section" aria-labelledby={`extra-${i}-title`}>
+            <div className="g-wrap">
+              <Head id={`extra-${i}`} n={num(`extra-${i}`)} kicker={sec.heading} title={sec.heading} lead={<p>{sec.body}</p>} />
+            </div>
+          </section>
+        ))}
+
+        {/* ===== Gallery ===== */}
+        {g.gallery && g.gallery.length > 0 && (
+          <section id="gallery" className="g-section" aria-labelledby="gallery-title">
+            <div className="g-wrap">
+              <Head id="gallery" n={num('gallery')} kicker="Gallery" title="Screens" />
+              <div className="g-gallery">
+                {g.gallery.map((m, i) => <Shot key={m.src} media={m} alt={`${g.title} screenshot ${i + 1}`} onOpen={open} className="rv" />)}
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="g-wrap g-end">
+        {g.credits && <p className="g-credits">{g.credits}</p>}
+        {next && nextPage && (
+          <Link to={`/game/${next.slug}`} className="g-next" style={{ '--next': nextPage.hero && !nextPage.hero.video ? `url(${nextPage.hero.src})` : 'none' } as CSSProperties}>
+            <span className="g-next-label">Next project →</span>
+            <span className="g-next-title">{next.title}</span>
+            <span className="g-next-pitch">{nextPage.pitch}</span>
           </Link>
         )}
-        {next && (
-          <Link to={`/game/${next.slug}`} className="mz-box gp-pager-card gp-pager-next">
-            <span className="gp-pager-dir">Next →</span>
-            <span className="gp-pager-title">{next.title}</span>
-          </Link>
-        )}
-      </nav>
+        <div className="g-end-links">
+          <Link to="/" className="g-btn">← Back to the maze</Link>
+          <Link to="/cv" className="g-btn">CV view</Link>
+        </div>
+      </footer>
+
+      <Lightbox media={lightbox} onClose={close} />
     </div>
   );
 }

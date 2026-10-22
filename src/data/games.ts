@@ -63,12 +63,14 @@ export interface GamePage {
   facts: { label: string; value: string }[];
   links: { label: string; href: string }[];
   hero?: Media;                                  // video or key image at the top
+  backdrop?: string;                             // hero background when the key art has its own logo
   glance?: { title: string; body: string }[];    // "at a glance" cards
   pillars?: string[];                            // design pillars
   pillarNotes?: string[];                        // one line under each pillar
   numbers?: { value: string; label: string }[];  // "by the numbers" strip
   about: { concept: string; context: string };
   myWorkIntro?: string;
+  quote?: { text: string; note?: string };      // pull quote: the key design insight
   myWork: string[];
   output?: string;
   design?: {
@@ -132,6 +134,7 @@ export const gamePages: Record<string, GamePage> = {
       context: 'Developed in Unity 6 (C#, URP) by a four-person team at Universidad Europea de Madrid in 2025–26, as a complete playable game project.',
     },
     myWorkIntro: 'My work was the design spine of the game and the code behind its economy: what the minerals do, how the levels escalate, and how resources turn into towers.',
+    quote: { text: 'A goblin in the mine is not on a tower.', note: 'Workers are both the economy and the defense, so every assignment is a trade-off.' },
     myWork: [
       'Game design of the mineral system: resource tiers, mining hardness, and which minerals counter which enemies',
       'Level design of the three levels: wave counts, enemy roster and the techs available in each',
@@ -236,6 +239,7 @@ export const gamePages: Record<string, GamePage> = {
       context: 'Developed with Alex Leff\'s team at the UCL Institute of Cognitive Neuroscience in collaboration with the University of Chile. I led the HCI research and the complete redesign of the gamified experience.',
     },
     myWorkIntro: 'I led the redesign of the gamified experience and its technical rebuild, and ran the studies that evaluated it.',
+    quote: { text: 'The hardest problem in web therapy is coming back tomorrow.', note: 'The redesign treated motivation as a design problem, not decoration.' },
     myWork: [
       'Progression systems, daily task rewards, unlockables and engagement loops',
       'An NPC companion mechanic to support social relatedness and motivation',
