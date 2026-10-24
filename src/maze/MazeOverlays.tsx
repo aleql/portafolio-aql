@@ -92,7 +92,8 @@ export default function MazeOverlays({ maze, s, still, onJump, onToggleMotion }:
       busy = Math.max(busy, stopWeight(stop, s));
     }
   }
-  const walkHint = Math.max(0, 1 - busy * 3 - (warning?.w ?? 0) * 3);
+  // No "scroll to walk" past the exit: the route is over (and something is watching).
+  const walkHint = s > maze.total - 0.5 ? 0 : Math.max(0, 1 - busy * 3 - (warning?.w ?? 0) * 3);
 
   return (
     <>

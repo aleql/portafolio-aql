@@ -225,6 +225,66 @@ function BattleSwirl({ maze, progress, still }: { maze: Maze; progress: MutableR
   );
 }
 
+// Easter egg: on the last stretch of scroll the contact panel fades away,
+// and a pair of eyes opens in the dark doorway of the exit gate.
+function eyesTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext('2d')!;
+  for (const cx of [78, 178]) {
+    const glow = ctx.createRadialGradient(cx, 48, 4, cx, 48, 46);
+    glow.addColorStop(0, 'rgba(228, 195, 124, 0.55)');
+    glow.addColorStop(1, 'rgba(228, 195, 124, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - 50, 0, 100, 96);
+    // Almond eye with a slit pupil.
+    ctx.beginPath();
+    ctx.moveTo(cx - 30, 48);
+    ctx.quadraticCurveTo(cx, 22, cx + 30, 48);
+    ctx.quadraticCurveTo(cx, 74, cx - 30, 48);
+    ctx.fillStyle = '#f3dfa2';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx, 48, 4.5, 15, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#15141f';
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function ExitEyes({ maze, progress, still }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean> }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const exit = maze.stops.find(s => s.kind === 'exit');
+  const material = useMemo(() => new THREE.MeshBasicMaterial({
+    map: eyesTexture(), transparent: true, opacity: 0, depthWrite: false, toneMapped: false,
+  }), []);
+  useEffect(() => () => { material.map?.dispose(); material.dispose(); }, [material]);
+
+  useFrame(({ clock }) => {
+    const m = mesh.current;
+    if (!m) return;
+    const k = easeOut(seg(progress.current.current, maze.total - 0.3, maze.total - 0.02));
+    material.opacity = k;
+    m.visible = k > 0.001;
+    // A slow blink every few seconds.
+    const t = clock.elapsedTime % 4.2;
+    const blink = still.current || t > 0.16 ? 1 : Math.abs(Math.cos((t / 0.16) * Math.PI));
+    m.scale.set(1, Math.max(0.08, blink), 1);
+  });
+
+  if (!exit) return null;
+  const d = exit.dir;
+  const pos: V3 = [exit.cell[0] + DX[d] * 0.49, 0.33, exit.cell[1] + DZ[d] * 0.49];
+  return (
+    <mesh ref={mesh} position={pos} rotation={[0, Math.atan2(-DX[d], -DZ[d]), 0]} material={material} renderOrder={5} visible={false}>
+      <planeGeometry args={[0.26, 0.1]} />
+    </mesh>
+  );
+}
+
 // Drives the first-person camera from scroll progress.
 function CameraRig({ maze, progress, still, onProgress }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean>; onProgress: (s: number) => void }) {
   const last = useRef(-1);
@@ -261,6 +321,7 @@ export default function MazeScene({ maze, progress, still, onProgress }: { maze:
       <MazeGeometry maze={maze} />
       <Frames maze={maze} />
       <Creatures maze={maze} progress={progress} still={still} />
+      <ExitEyes maze={maze} progress={progress} still={still} />
       <BattleSwirl maze={maze} progress={progress} still={still} />
     </>
   );
