@@ -30,3 +30,6 @@ build
 # Local caches and archives
 .npm-cache
 *.zip
+
+# TypeScript build info
+*.tsbuildinfo

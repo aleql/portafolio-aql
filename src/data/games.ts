@@ -17,6 +17,14 @@ export interface Media {
   src: string;
   caption?: string;
   video?: boolean;
+  poster?: string;   // still shown before a clip plays, and instead of it with motion off
+}
+
+// A labelled card in the "Break the rules" grid or a beat in a turn strip.
+export interface MediaItem {
+  title: string;
+  body: string;
+  media: Media;
 }
 
 export interface GameSystem {
@@ -61,9 +69,14 @@ export interface GamePage {
   status: string;
   tags: string[];
   facts: { label: string; value: string }[];
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; meta?: string }[];   // meta: "Windows · 743 MB" under the button
   hero?: Media;                                  // video or key image at the top
   backdrop?: string;                             // hero background when the key art has its own logo
+  heroClip?: string;                             // looping gameplay behind the hero (backdrop is its poster)
+  embed?: { src: string; label: string; note?: string };   // browser build played in an overlay
+  demo?: { title: string; items: string[] };     // what the playable build contains
+  beats?: { title: string; intro?: string; items: MediaItem[] };   // one turn in three captioned beats
+  cards?: { title: string; intro: string; items: MediaItem[]; credit?: string };
   glance?: { title: string; body: string }[];    // "at a glance" cards
   pillars?: string[];                            // design pillars
   pillarNotes?: string[];                        // one line under each pillar
@@ -81,6 +94,7 @@ export interface GamePage {
     diagrams?: Diagram[];
   };
   levels?: {
+    title?: string;                              // section heading, default 'Levels'
     intro: string;
     principles?: string[];
     items?: GameLevel[];
@@ -113,16 +127,28 @@ export const gamePages: Record<string, GamePage> = {
     tags: ['PC', 'WebGL', 'Tower defense', 'Worker management', 'Resource management', 'Base building'],
     facts: [
       { label: 'ENGINE', value: 'Unity 6 · C# · URP' },
-      { label: 'CONTEXT', value: '4-person team, Universidad Europea de Madrid, 2025–26' },
+      { label: 'CONTEXT', value: 'Team project, Universidad Europea de Madrid, 2025–26' },
       { label: 'PLATFORM', value: 'Windows · WebGL' },
       { label: 'MY ROLE', value: 'Game Design · Level Design · Gameplay Programming' },
     ],
-    links: [{ label: 'PLAY PROTOTYPE', href: 'https://valelizu.itch.io/goblin-td' }],
-    hero: { src: img('rock-goblin/gallery-1.png'), caption: 'Build phase, wave 1' },
+    links: [{ label: 'PLAY ON ITCH.IO', href: 'https://valelizu.itch.io/goblin-td', meta: 'Free · runs in the browser' }],
+    hero: { src: img('rock-goblin/key-art.jpg'), caption: 'Key art' },
+    backdrop: img('rock-goblin/gameplay.jpg'),
+    heroClip: img('rock-goblin/gameplay.mp4'),
+    embed: { src: 'https://itch.io/embed-upload/18872262?color=15141f', label: 'Play in the browser', note: 'The WebGL build loads from itch.io. Best on desktop with a mouse.' },
+    beats: {
+      title: 'One wave, three beats',
+      intro: 'Every wave has the same rhythm: spend the calm, survive the attack, invest the reward.',
+      items: [
+        { title: 'Build', body: 'Mines, farms and towers go down; goblins are assigned to run them.', media: { src: img('rock-goblin/build-phase.jpg'), caption: 'Build phase, before the wave' } },
+        { title: 'Defend', body: 'The golems march on the crystal; towers fire with whatever minerals were mined.', media: { src: img('rock-goblin/wave.jpg'), caption: 'A wave reaching the defenses' } },
+        { title: 'Upgrade', body: 'Wave rewards go into the tech tree: better tools, materials and towers.', media: { src: img('rock-goblin/tech-tree.jpg'), caption: 'The tech tree between waves' } },
+      ],
+    },
     glance: [
       { title: 'Core idea', body: 'Manage goblin workers, grow the economy and prepare the defenses between waves. What you mine decides what you can stop.' },
       { title: 'Setting', body: 'A low-poly fantasy village built around a crystal that has to survive every wave.' },
-      { title: 'Status', body: 'Complete prototype with three playable levels, on Windows and WebGL.' },
+      { title: 'Status', body: 'Complete prototype with three playable levels, playable in the browser.' },
     ],
     pillars: [
       'The economy is the defense',
@@ -168,6 +194,7 @@ export const gamePages: Record<string, GamePage> = {
       },
     },
     levels: {
+      title: 'Levels and waves',
       intro: 'Each level adds waves, a new mineral tier and more of the tech tree, so the player has to run a bigger economy under more pressure.',
       principles: [
         'Each level introduces one new mineral tier',
@@ -182,6 +209,9 @@ export const gamePages: Record<string, GamePage> = {
           ['3', '9', 'Up to diamond', '18'],
         ],
       },
+      items: [
+        { name: 'Level 3', detail: 'Nine waves and every mineral tier up to diamond: the economy has to run at full scale while the defenses hold.', media: { src: img('rock-goblin/level-3.jpg'), caption: 'Level 3' } },
+      ],
     },
     systems: [
       {
@@ -189,30 +219,39 @@ export const gamePages: Record<string, GamePage> = {
         body: 'Each mineral deals different damage to each enemy type, a rock-paper-scissors layer that turns "what do we mine next?" into a combat decision.',
         steps: ['Enemy type', 'Mineral used', 'Damage multiplier'],
         focus: 'Effectiveness table, enemy types, tuning against wave composition.',
+        media: { src: img('rock-goblin/golem-info.jpg'), caption: 'Enemy info: each golem is weak to a different mineral' },
       },
       {
         title: 'Resources and production',
         body: 'Mines and farms only produce while goblins work them. Harder minerals need better tools from the tech tree.',
         steps: ['Assign goblin', 'Work mine or farm', 'Produce', 'Store'],
         focus: 'Worker slots, production rates, resource tiers, mining hardness.',
+        media: { src: img('rock-goblin/production.jpg'), caption: 'Mines and farms only produce while goblins work them' },
       },
       {
         title: 'Tech tree',
         body: 'Resources are invested into techs that unlock better production, materials and defenses.',
         steps: ['Spend resources', 'Unlock node', 'Enable upgrade'],
         focus: 'Node dependencies, costs, unlock states.',
+        media: { src: img('rock-goblin/tech-tree-detail.jpg'), caption: 'Tech nodes unlocking copper mining' },
       },
       {
         title: 'Waves and difficulty',
         body: 'Stronger enemies arrive as the levels progress, pushing the player toward the next mineral tier.',
         steps: ['Build phase ends', 'Spawn wave', 'Defend crystal', 'Wave cleared'],
         focus: 'Wave composition, enemy scaling, level configuration.',
+        media: { src: img('rock-goblin/waves.jpg'), caption: 'A wave in progress' },
       },
     ],
     gallery: [
-      { src: img('rock-goblin/gallery-1.png'), caption: 'Build phase with the building menu open' },
+      { src: img('rock-goblin/build-phase.jpg'), caption: 'Build phase with mines and towers' },
+      { src: img('rock-goblin/wave.jpg'), caption: 'Defending the crystal' },
+      { src: img('rock-goblin/tech-tree.jpg'), caption: 'Tech tree' },
+      { src: img('rock-goblin/title.jpg'), caption: 'Title screen' },
+      { src: img('rock-goblin/assign.jpg'), caption: 'Assigning goblins to a structure' },
+      { src: img('rock-goblin/placement.jpg'), caption: 'Placing a structure on the grid' },
     ],
-    credits: '4-person team. Grid building, goblin movement and animation, and UI panels by Valentina Liberona.',
+    credits: 'Team, as credited on itch.io: Alejandro Quijada L., Valentina Liberona Z., Axel Castorena R.',
   },
 
   'eye-search': {

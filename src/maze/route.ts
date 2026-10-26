@@ -100,7 +100,7 @@ export function buildMaze(route: Token[] = ROUTE): Maze {
       segments.push({ type: 'move', start: t, from: [x, z], to: [nx, nz], dirFrom: dir, dirTo: dir });
       x = nx; z = nz; t += 1;
     } else if (tok === 'L' || tok === 'R') {
-      const nd = tok === 'L' ? left(dir) : right(dir);
+      const nd: Dir = tok === 'L' ? left(dir) : right(dir);
       segments.push({ type: 'turn', start: t, from: [x, z], to: [x, z], dirFrom: dir, dirTo: nd });
       dir = nd; t += 1;
     } else if ('branch' in tok) {

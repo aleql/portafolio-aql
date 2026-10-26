@@ -322,6 +322,7 @@ export const projects: Project[] = [
     role: ["Game Designer", "Level Designer", "Programmer", "Systems Designer"],
     technologies: ["Unreal Engine 5", "C++", "Blueprint", "Physics Systems"],
     liveUrl: "https://valelizu.itch.io/claws-and-cue-balls",
+    videoUrl: "/portafolio-aql/projects/claws-cue-balls/clips/shot-sequence.mp4",
     featured: true,
     images: [
       "/portafolio-aql/projects/claws-cue-balls/cover.jpg",
@@ -429,9 +430,11 @@ export const projects: Project[] = [
     role: ["Game Designer", "Level Designer", "Gameplay Programmer"],
     technologies: ["Unity 6", "C#", "URP", "WebGL"],
     liveUrl: "https://valelizu.itch.io/goblin-td",
+    videoUrl: "/portafolio-aql/projects/rock-goblin/gameplay.mp4",
     featured: true,
     images: [
-      "/portafolio-aql/projects/rock-goblin/gallery-1.png"
+      "/portafolio-aql/projects/rock-goblin/build-phase.jpg",
+      "/portafolio-aql/projects/rock-goblin/wave.jpg"
     ],
     highlights: [
       "Playable Windows and WebGL prototype",

@@ -166,7 +166,6 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
   ];
   const commands = [
     project.liveUrl && { label: 'PLAY', href: project.liveUrl, external: true },
-    project.videoUrl && { label: 'WATCH', href: project.videoUrl, external: true },
     { label: 'SYSTEMS', href: `#/game/${project.slug}`, external: false },
     project.githubUrl && { label: 'CODE', href: project.githubUrl, external: true },
   ].filter(Boolean) as { label: string; href: string; external: boolean }[];
@@ -213,7 +212,7 @@ export default function Encounter({ t, u, still, project }: EncounterProps) {
         <div className="mz-enemy-stage">
           <div ref={frame} className="mz-enemy-frame" style={perish}>
             {project.videoUrl
-              ? <video src={project.videoUrl} autoPlay={!still} muted loop playsInline controls={still} />
+              ? <video src={project.videoUrl} poster={project.videoUrl.replace(/\.mp4$/, '.jpg')} autoPlay={!still} muted loop playsInline controls={still} />
               : <img src={project.images[0]} alt={`${project.title} screenshot`} />}
           </div>
 

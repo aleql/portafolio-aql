@@ -95,12 +95,75 @@ function Head({ n, kicker, title, lead, id }: { n: string; kicker: string; title
   );
 }
 
+// Muted looping gameplay clip. Plays only while on screen; with motion off it
+// shows the poster and native controls instead of autoplaying.
+function Clip({ media, className = '' }: { media: Media; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [still] = useState(prefersStill);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || still) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [still]);
+  return (
+    <video
+      ref={ref}
+      className={className}
+      src={media.src}
+      poster={media.poster}
+      muted
+      loop
+      playsInline
+      preload={still ? 'none' : 'metadata'}
+      controls={still}
+      aria-label={media.caption ?? 'Gameplay clip'}
+    />
+  );
+}
+
+// Browser build of a game in a full-screen overlay; the iframe only loads
+// once the visitor asks for it.
+function PlayOverlay({ embed, title, onClose }: { embed: { src: string; label: string; note?: string }; title: string; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; prev?.focus(); };
+  }, [onClose]);
+  return (
+    <div className="g-play" role="dialog" aria-modal="true" aria-label={`${title}: ${embed.label}`}>
+      <div className="g-play-bar">
+        <strong>{title}</strong>
+        {embed.note && <span>{embed.note}</span>}
+        <button ref={closeRef} type="button" className="g-btn g-btn-sm" onClick={onClose}>Close ✕</button>
+      </div>
+      <div className="g-play-frame">
+        <iframe
+          src={embed.src}
+          title={`${title}, playable build`}
+          allow="autoplay; fullscreen; gamepad"
+          allowFullScreen
+        />
+      </div>
+    </div>
+  );
+}
+
 // Clickable image that opens in the lightbox.
 function Shot({ media, alt, onOpen, className = '' }: { media: Media; alt: string; onOpen: (m: Media) => void; className?: string }) {
   if (media.video) {
     return (
-      <figure className={`g-shot ${className}`}>
-        <video src={media.src} autoPlay muted loop playsInline controls />
+      <figure className={`g-shot g-shot-clip ${className}`}>
+        <Clip media={media} />
         {media.caption && <figcaption>{media.caption}</figcaption>}
       </figure>
     );
@@ -255,6 +318,8 @@ export default function GamePage() {
   const project = projects.find(p => p.slug === slug);
   const [still] = useState(prefersStill);
   const [lightbox, setLightbox] = useState<Media | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const closePlay = useCallback(() => setPlaying(false), []);
   const open = useCallback((m: Media) => setLightbox(m), []);
   const close = useCallback(() => setLightbox(null), []);
   useClayBody();
@@ -268,7 +333,9 @@ export default function GamePage() {
     return [
       { id: 'overview', label: 'Overview', on: true },
       { id: 'my-work', label: 'My work', on: g.myWork.length > 0 },
+      { id: 'turn', label: g.beats?.title.startsWith('One wave') ? 'A wave' : 'A turn', on: !!g.beats },
       { id: 'design', label: 'Game design', on: !!g.design },
+      { id: 'cards', label: 'Cards', on: !!g.cards },
       { id: 'levels', label: 'Level design', on: !!g.levels },
       { id: 'balance', label: 'Balance', on: !!g.balance },
       { id: 'systems', label: 'Systems', on: !!g.systems?.length },
@@ -312,7 +379,9 @@ export default function GamePage() {
       {/* ===== Hero ===== */}
       <header className="g-hero">
         <div className="g-hero-bg" aria-hidden>
-          {g.backdrop
+          {g.heroClip && !still
+            ? <video src={g.heroClip} poster={g.backdrop} autoPlay muted loop playsInline />
+            : g.backdrop
             ? <img src={g.backdrop} alt="" />
             : g.hero?.video
               ? <video src={g.hero.src} autoPlay={!still} muted loop playsInline />
@@ -333,8 +402,14 @@ export default function GamePage() {
                   {l.label} <span aria-hidden>↗</span>
                 </a>
               ))}
+              {g.embed && (
+                <button type="button" className="g-btn" onClick={() => setPlaying(true)}>
+                  <span aria-hidden>▶</span> {g.embed.label}
+                </button>
+              )}
               <a href="#overview" onClick={go('overview')} className="g-btn">Read the case study <span aria-hidden>↓</span></a>
             </div>
+            {g.links[0]?.meta && <p className="g-link-meta">{g.links[0].meta}</p>}
           </div>
           <dl className="g-hero-facts">
             {g.facts.map(f => (
@@ -392,6 +467,21 @@ export default function GamePage() {
               )}
             </div>
 
+            {g.demo && (
+              <div className="g-card g-demo rv">
+                <div>
+                  <h3>{g.demo.title}</h3>
+                  <ul>{g.demo.items.map(it => <li key={it}>{it}</li>)}</ul>
+                </div>
+                <div className="g-demo-cta">
+                  {g.links[0] && (
+                    <a href={g.links[0].href} target="_blank" rel="noopener noreferrer" className="g-btn g-btn-gold">{g.links[0].label} <span aria-hidden>↗</span></a>
+                  )}
+                  {g.links[0]?.meta && <span>{g.links[0].meta}</span>}
+                </div>
+              </div>
+            )}
+
             {g.pillars && (
               <div className="g-pillars rv" aria-label="Design pillars">
                 <h3 className="g-subhead">Design pillars</h3>
@@ -445,6 +535,27 @@ export default function GamePage() {
           </section>
         )}
 
+        {/* ===== One turn, three beats ===== */}
+        {g.beats && (
+          <section id="turn" className="g-section" aria-labelledby="turn-title">
+            <div className="g-wrap">
+              <Head id="turn" n={num('turn')} kicker="In play" title={g.beats.title} lead={g.beats.intro && <p>{g.beats.intro}</p>} />
+              <ol className="g-beats">
+                {g.beats.items.map((b, i) => (
+                  <li key={b.title} className="rv" style={{ '--d': `${i * 90}ms` } as CSSProperties}>
+                    <Shot media={b.media} alt={b.title} onOpen={open} className="g-beat-media" />
+                    <div className="g-beat-body">
+                      <span className="g-beat-num">{String(i + 1).padStart(2, '0')}</span>
+                      <h3>{b.title}</h3>
+                      <p>{b.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+
         {/* ===== Game design ===== */}
         {g.design && (
           <section id="design" className="g-section" aria-labelledby="design-title">
@@ -492,11 +603,34 @@ export default function GamePage() {
           </section>
         )}
 
+        {/* ===== Cards ===== */}
+        {g.cards && (
+          <section id="cards" className="g-section g-section-alt" aria-labelledby="cards-title">
+            <div className="g-wrap">
+              <Head id="cards" n={num('cards')} kicker="Cards" title={g.cards.title} lead={<p>{g.cards.intro}</p>} />
+              <div className="g-cardgrid">
+                {g.cards.items.map((c, i) => (
+                  <article key={c.title} className="g-card g-fx rv" style={{ '--d': `${(i % 3) * 70}ms` } as CSSProperties}>
+                    <div className="g-fx-media">
+                      {c.media.video ? <Clip media={c.media} /> : <img src={c.media.src} alt={c.title} loading="lazy" />}
+                    </div>
+                    <div className="g-fx-body">
+                      <h3>{c.title}</h3>
+                      <p>{c.body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {g.cards.credit && <p className="g-fx-credit">{g.cards.credit}</p>}
+            </div>
+          </section>
+        )}
+
         {/* ===== Level design ===== */}
         {g.levels && (
           <section id="levels" className="g-section g-section-alt" aria-labelledby="levels-title">
             <div className="g-wrap">
-              <Head id="levels" n={num('levels')} kicker="Level design" title="Tables as encounters" lead={<p>{g.levels.intro}</p>} />
+              <Head id="levels" n={num('levels')} kicker="Level design" title={g.levels.title ?? 'Levels'} lead={<p>{g.levels.intro}</p>} />
               {g.levels.principles && (
                 <ul className="g-principles rv">
                   {g.levels.principles.map((p, i) => (
@@ -683,6 +817,7 @@ export default function GamePage() {
       </footer>
 
       <Lightbox media={lightbox} onClose={close} />
+      {playing && g.embed && <PlayOverlay embed={g.embed} title={g.title} onClose={closePlay} />}
     </div>
   );
 }
