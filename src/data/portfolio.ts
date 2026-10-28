@@ -135,6 +135,18 @@ export const skills: Skill[] = [
 // Professional Experience
 export const experiences: Experience[] = [
   {
+    company: "LocNCapture",
+    role: "Technical Game Design Intern",
+    period: "Aug 2026 - Sep 2026",
+    description: [
+      "Technical and systems design on Kanamura, a Unity mobile game for learning hiragana",
+      "Ported the FSRS-6 spaced-repetition scheduler to C# and validated it against the reference with 12,580 real and 4,991 simulated reviews",
+      "Built the Training review mode and a new progress model with atomic saves, checkpoints and analytics events",
+      "Designed the roguelike adventure, combat and modifiers; built the gallery, a vocabulary catalog and two minigame prototypes"
+    ],
+    technologies: ["Unity 6", "C#", "Firebase", "Python"]
+  },
+  {
     company: "Rvere",
     role: "Senior Backend Engineer",
     period: "Apr 2025 - Present",
@@ -334,6 +346,31 @@ export const projects: Project[] = [
       "Shown at the Guerrilla Game Festival"
     ],
     duration: "2025 - 2026"
+  },
+  {
+    title: "Kanamura",
+    slug: "kanamura",
+    subtitle: "Mobile Hiragana Learning Game · Internship",
+    description: "Unity mobile game for learning hiragana. As a technical design intern I built spaced repetition, the review mode, the progress model, a vocabulary system and two minigame prototypes.",
+    fullDescription: "Two months at LocNCapture connecting learning a kana, remembering it and using it in play: an FSRS-6 port validated against the reference, a checkpointed progress model, a content audit and data-driven event prototypes.",
+    details: [
+      "FSRS-6 spaced-repetition scheduler ported to C# and validated against the reference",
+      "Training review mode and a checkpointed progress model",
+      "Vocabulary audit, catalog and selector; gallery of cards and buildings",
+      "Adventure design and prototypes of Biwa Hōshi and the Calligrapher"
+    ],
+    role: ["Technical Designer", "Systems Designer", "Programmer"],
+    technologies: ["Unity 6", "C#", "Firebase", "Python"],
+    featured: true,
+    images: [
+      "/portafolio-aql/projects/kanamura/card-art.png"
+    ],
+    highlights: [
+      "12,580 reviews replayed with zero divergence",
+      "Progress model with atomic saves and checkpoints",
+      "651-word catalog filtered by what the player can draw"
+    ],
+    duration: "Aug - Sep 2026"
   },
   {
     title: "COANIQUEM Rehabilitation Games",

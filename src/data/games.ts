@@ -7,6 +7,7 @@
 
 import type { Project } from './portfolio';
 import { clawsPage } from './claws-page';
+import { kanamuraPage } from './kanamura-page';
 
 export interface GameStep {
   title: string;
@@ -60,7 +61,7 @@ export interface Milestone {
 }
 
 // Charts drawn by components in src/components/game (data-specific).
-export type ChartId = 'intensity' | 'winrate' | 'slots';
+export type ChartId = 'intensity' | 'winrate' | 'slots' | 'vocab' | 'biwa';
 
 export interface GamePage {
   slug: string;
@@ -87,6 +88,8 @@ export interface GamePage {
   myWork: string[];
   output?: string;
   design?: {
+    title?: string;                              // section heading, default 'Loops and structure'
+    kicker?: string;
     intro: string[];
     coreLoop?: GameStep[];
     flow?: { steps: GameStep[]; ending?: GameStep };
@@ -94,20 +97,21 @@ export interface GamePage {
     diagrams?: Diagram[];
   };
   levels?: {
+    kicker?: string;
     title?: string;                              // section heading, default 'Levels'
     intro: string;
     principles?: string[];
     items?: GameLevel[];
-    table?: { headers: string[]; rows: string[][] };
+    table?: { headers: string[]; rows: string[][]; rowPrefix?: string };
     rules?: { title: string; items: string[] };
     formula?: { title: string; expr: string; detail: string };
     diagrams?: Diagram[];
     charts?: ChartId[];
   };
-  balance?: { intro: string[]; charts: ChartId[]; stats?: { value: string; label: string }[] };
+  balance?: { title?: string; kicker?: string; intro: string[]; charts: ChartId[]; stats?: { value: string; label: string }[] };
   systemsIntro?: string;
   systems?: GameSystem[];
-  history?: { intro?: string; milestones: Milestone[]; stats?: { value: string; label: string }[] };
+  history?: { title?: string; intro?: string; milestones: Milestone[]; stats?: { value: string; label: string }[] };
   exhibited?: { title: string; body: string[]; media: Media[] };
   sections?: { heading: string; body: string }[];
   gallery?: Media[];
@@ -118,6 +122,8 @@ const img = (path: string) => `${import.meta.env.BASE_URL}projects/${path}`;
 
 export const gamePages: Record<string, GamePage> = {
   'claws-cue-balls': clawsPage,
+
+  kanamura: kanamuraPage,
 
   'rock-goblin': {
     slug: 'rock-goblin',
@@ -203,6 +209,7 @@ export const gamePages: Record<string, GamePage> = {
       ],
       table: {
         headers: ['Level', 'Waves', 'Enemies and minerals', 'Techs'],
+        rowPrefix: 'Level ',
         rows: [
           ['1', '3', 'Stone golems', '9'],
           ['2', '6', 'Copper and iron', '13'],
@@ -499,7 +506,7 @@ export const gamePages: Record<string, GamePage> = {
 };
 
 // Projects that get a game page and a card in the CV view, in display order.
-export const GAME_SLUGS = ['claws-cue-balls', 'rock-goblin', 'bit-heroes-quest', 'eye-search', 'coaniquem', 'sinapp'];
+export const GAME_SLUGS = ['claws-cue-balls', 'rock-goblin', 'kanamura', 'bit-heroes-quest', 'eye-search', 'coaniquem', 'sinapp'];
 
 // Lighter page for projects without a hand-written entry (non-game work).
 export function getGamePage(project: Project): GamePage {

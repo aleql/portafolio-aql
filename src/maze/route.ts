@@ -76,6 +76,8 @@ export const ROUTE: Token[] = [
   'F', 'F',
   { stop: 'enc-eye', kind: 'encounter', slug: 'eye-search', dwell: 5.5 },
   'F', 'F', 'R', 'F', 'F',
+  { stop: 'enc-kana', kind: 'encounter', slug: 'kanamura', dwell: 5.5 },
+  'F', 'F', 'L', 'F', 'F',
   { stop: 'exit', kind: 'exit', dwell: 3 },
 ];
 

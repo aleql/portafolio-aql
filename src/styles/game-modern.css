@@ -1578,3 +1578,8 @@
 @media (max-width: 640px) {
   .g-cardgrid { grid-template-columns: 1fr; }
 }
+
+/* Text-only run cards keep their own height next to tall images. */
+.g-runs {
+  align-items: start;
+}

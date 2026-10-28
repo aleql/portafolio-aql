@@ -12,6 +12,7 @@ export const STOP_LABELS: Record<string, string> = {
   'enc-goblin': 'Goblin TD',
   'enc-bit': 'Bit Heroes Quest',
   'enc-eye': 'Eye-Search',
+  'enc-kana': 'Kanamura',
   exit: 'Exit · Contact',
 };
 

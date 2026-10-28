@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { projects } from '../data/portfolio';
 import { GAME_SLUGS, getGamePage, type ChartId, type Diagram, type GameStep, type Media } from '../data/games';
 import { IntensityChart, SlotsDiagram, WinRateChart } from '../components/game/BalanceCharts';
+import { BiwaRamp, VocabChart } from '../components/game/KanamuraCharts';
 import { useClayBody } from '../components/clay/useClayBody';
 import '../styles/maze.css';
 import '../styles/cv.css';
@@ -289,13 +290,15 @@ function DiagramView({ d }: { d: Diagram }) {
 }
 
 function Chart({ id }: { id: ChartId }) {
-  const title = { intensity: 'Campaign intensity', winrate: 'Simulated win rate by run', slots: 'Master table plan' }[id];
+  const title = { intensity: 'Campaign intensity', winrate: 'Simulated win rate by run', slots: 'Master table plan', vocab: 'Content audit', biwa: 'Default difficulty ramp' }[id];
   return (
     <div className="g-card g-panel rv">
       <div className="g-panel-title">{title}</div>
       {id === 'intensity' && <IntensityChart />}
       {id === 'winrate' && <WinRateChart />}
       {id === 'slots' && <SlotsDiagram />}
+      {id === 'vocab' && <VocabChart />}
+      {id === 'biwa' && <BiwaRamp />}
     </div>
   );
 }
@@ -560,7 +563,7 @@ export default function GamePage() {
         {g.design && (
           <section id="design" className="g-section" aria-labelledby="design-title">
             <div className="g-wrap">
-              <Head id="design" n={num('design')} kicker="Game design" title="Loops and structure" lead={g.design.intro.map(p => <p key={p}>{p}</p>)} />
+              <Head id="design" n={num('design')} kicker={g.design.kicker ?? 'Game design'} title={g.design.title ?? 'Loops and structure'} lead={g.design.intro.map(p => <p key={p}>{p}</p>)} />
               {(g.design.coreLoop || g.design.metaLoop) && (
                 <div className={`g-loops${g.design.coreLoop && g.design.metaLoop ? ' g-loops-two' : ''}`}>
                   {g.design.coreLoop && (
@@ -630,7 +633,7 @@ export default function GamePage() {
         {g.levels && (
           <section id="levels" className="g-section g-section-alt" aria-labelledby="levels-title">
             <div className="g-wrap">
-              <Head id="levels" n={num('levels')} kicker="Level design" title={g.levels.title ?? 'Levels'} lead={<p>{g.levels.intro}</p>} />
+              <Head id="levels" n={num('levels')} kicker={g.levels.kicker ?? 'Level design'} title={g.levels.title ?? 'Levels'} lead={<p>{g.levels.intro}</p>} />
               {g.levels.principles && (
                 <ul className="g-principles rv">
                   {g.levels.principles.map((p, i) => (
@@ -680,7 +683,7 @@ export default function GamePage() {
                     <tbody>
                       {g.levels.table.rows.map(r => (
                         <tr key={r.join('|')}>
-                          {r.map((c, i) => i === 0 ? <th key={i} scope="row">Level {c}</th> : <td key={i}>{c}</td>)}
+                          {r.map((c, i) => i === 0 ? <th key={i} scope="row">{g.levels!.table!.rowPrefix ?? ''}{c}</th> : <td key={i}>{c}</td>)}
                         </tr>
                       ))}
                     </tbody>
@@ -695,7 +698,7 @@ export default function GamePage() {
         {g.balance && (
           <section id="balance" className="g-section" aria-labelledby="balance-title">
             <div className="g-wrap">
-              <Head id="balance" n={num('balance')} kicker="Pacing and balance" title="Charted before playtesting" lead={g.balance.intro.map(p => <p key={p}>{p}</p>)} />
+              <Head id="balance" n={num('balance')} kicker={g.balance.kicker ?? 'Pacing and balance'} title={g.balance.title ?? 'Charted before playtesting'} lead={g.balance.intro.map(p => <p key={p}>{p}</p>)} />
               {g.balance.stats && <Numbers items={g.balance.stats} still={still} compact />}
               {g.balance.charts.map(c => <Chart key={c} id={c} />)}
             </div>
@@ -742,7 +745,7 @@ export default function GamePage() {
         {g.history && (
           <section id="development" className="g-section" aria-labelledby="development-title">
             <div className="g-wrap">
-              <Head id="development" n={num('development')} kicker="Development" title="From prototype to demo" lead={g.history.intro && <p>{g.history.intro}</p>} />
+              <Head id="development" n={num('development')} kicker="Development" title={g.history.title ?? 'From prototype to demo'} lead={g.history.intro && <p>{g.history.intro}</p>} />
               {g.history.stats && <Numbers items={g.history.stats} still={still} compact />}
               <ol className="g-timeline">
                 {g.history.milestones.map((m, i) => (
@@ -751,7 +754,7 @@ export default function GamePage() {
                     <article className="g-card g-milestone">
                       {m.media
                         ? <Shot media={m.media} alt={m.title} onOpen={open} className="g-milestone-media" />
-                        : <div className="g-milestone-media g-milestone-empty" aria-hidden><span>No capture</span></div>}
+                        : g.history!.milestones.some(x => x.media) && <div className="g-milestone-media g-milestone-empty" aria-hidden><span>No capture</span></div>}
                       <div className="g-milestone-body">
                         <div className="g-milestone-meta"><b>{m.label}</b><span>{m.date}</span></div>
                         <h3>{m.title}</h3>

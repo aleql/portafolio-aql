@@ -10,7 +10,7 @@ page load. Until a file exists, a generated placeholder is used.
 | `floor.jpg` | Square floor slabs, about 6 × 6 | Seen at a steep angle, so keep the gaps deep and dark. |
 | `ceiling.jpg` | Rough, lumpy flattened clay | Low contrast. It's rendered darker than the walls. |
 | `gate.jpg` | An arch/doorway made of slabs | Entrance (behind you at the start) and exit. |
-| `creatures/<slug>.png` | One creature per project | Transparent background. Slugs: `claws-cue-balls`, `rock-goblin`, `bit-heroes-quest`, `eye-search`. |
+| `creatures/<slug>.png` | One creature per project | Transparent background. Slugs: `claws-cue-balls`, `rock-goblin`, `bit-heroes-quest`, `eye-search`, `kanamura`. |
 
 ## How to shoot
 

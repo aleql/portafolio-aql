@@ -138,6 +138,7 @@ const BATTLE_PALETTES: Record<string, string[]> = {
   'rock-goblin': ['#151d19', '#1f2d26', '#2c4034', '#4e4831'],
   'bit-heroes-quest': ['#151a28', '#1f2a40', '#2c3c58', '#4d4a36'],
   'eye-search': ['#1c1627', '#2b2140', '#3c2e57', '#2f4a4e'],
+  'kanamura': ['#1d1620', '#2e1f2c', '#46293d', '#2f4a3c'],
 };
 
 function BattleSwirl({ maze, progress, still }: { maze: Maze; progress: MutableRefObject<Progress>; still: MutableRefObject<boolean> }) {
