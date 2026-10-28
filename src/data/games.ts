@@ -67,6 +67,7 @@ export interface GamePage {
   slug: string;
   title: string;
   pitch: string;
+  summary?: { problem: string; contribution: string; decision: string; result: string; media?: Media; scope?: string };
   status: string;
   tags: string[];
   facts: { label: string; value: string }[];
@@ -273,7 +274,10 @@ export const gamePages: Record<string, GamePage> = {
       { label: 'PLATFORM', value: 'Web browser' },
       { label: 'MY ROLE', value: 'Gameplay Systems · Full-Stack · UX Research' },
     ],
-    links: [{ label: 'PLAY', href: 'https://eye-search.co.uk/' }],
+    links: [
+      { label: 'PLAY', href: 'https://eye-search.co.uk/' },
+      { label: 'RESEARCH THESIS', href: 'https://repositorio.uchile.cl/bitstream/handle/2250/188024/Gamification-mechanisms-to-improve-patient-adherence-in-web-based-hemianopia-theraphy.pdf?sequence=1&isAllowed=y' },
+    ],
     hero: { src: img('eye-search/gallery-2.png') },
     glance: [
       { title: 'Core idea', body: 'Visual search training that patients want to come back to: daily tasks, rewards and a companion turn therapy into a habit.' },
@@ -455,6 +459,14 @@ export const gamePages: Record<string, GamePage> = {
     slug: 'bit-heroes-quest',
     title: 'Bit Heroes Quest',
     pitch: 'A live, cross-platform MMO RPG. I worked on gameplay features, backend integration and builds for five platforms.',
+    summary: {
+      problem: 'Deliver live gameplay features in an existing MMO codebase across desktop, mobile, and browser targets.',
+      contribution: 'Unity/C# gameplay implementation, Java/PHP service integration, builds, deployment, and production support at Gamaga.',
+      decision: 'Work across the client, service APIs, and platform build pipeline, coordinating implementation with design and QA.',
+      result: 'Production work on a shipped MMO and build delivery for Steam, iOS, Android, Windows, and WebGL.',
+      scope: 'Team production work, Apr–Aug 2023. The game’s overall commercial results are not attributed to my contribution.',
+      media: { src: img('bit-heroes-quest/gallery-1.jpg'), caption: 'Bit Heroes Quest gameplay. Project art and game content by the production team.' },
+    },
     status: 'Live · shipped',
     tags: ['MMO RPG', 'Live game', 'Steam', 'iOS', 'Android', 'Web'],
     facts: [

@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import GameplayPreview from '../components/GameplayPreview';
 import { approachT, encounterT, stopWeight, type Maze, type Stop } from './route';
 import Encounter from './Encounter';
-import { personalInfo, professionalSummary, coreStrengths, projects } from '../data/portfolio';
+import { personalInfo, portfolioHeadline, professionalSummary, coreStrengths, projects } from '../data/portfolio';
 
-const CV_URL = 'https://raw.githubusercontent.com/aleql/portafolio-aql/main/public/cv.pdf';
+const CV_URL = `${import.meta.env.BASE_URL}cv.pdf`;
 
 export const STOP_LABELS: Record<string, string> = {
   entrance: 'Entrance',
@@ -25,13 +27,18 @@ function fadeStyle(w: number): CSSProperties {
   };
 }
 
-function Entrance({ w }: { w: number }) {
+function Entrance({ w, onExplore, still }: { w: number; onExplore: () => void; still: boolean }) {
   return (
     <section className="mz-layer mz-center" style={fadeStyle(w)} aria-label="Entrance">
       <div className="mz-title-card">
-        <div className="mz-plate mz-kicker">A dungeon of shipped and in-development games</div>
+        <div className="mz-plate mz-kicker">Gameplay Programmer · Unity / C# · Unreal / C++</div>
         <h1 className="mz-title">{personalInfo.name}</h1>
-        <div className="mz-plate mz-subtitle">{personalInfo.titles.join(' · ')}</div>
+        <p className="mz-plate mz-subtitle mz-intro">{portfolioHeadline}</p>
+        <div className="mz-entrance-actions">
+          <Link className="portfolio-action portfolio-action-gold" to="/cv?section=games">View projects →</Link>
+          <button className="portfolio-action" type="button" onClick={onExplore}>Explore the maze ↓</button>
+        </div>
+        {w > 0.01 && <GameplayPreview compact motionOff={still} />}
       </div>
     </section>
   );
@@ -100,7 +107,7 @@ export default function MazeOverlays({ maze, s, still, onJump, onToggleMotion }:
     <>
       {maze.stops.map(stop => {
         switch (stop.kind) {
-          case 'entrance': return <Entrance key={stop.id} w={stopWeight(stop, s)} />;
+          case 'entrance': return <Entrance key={stop.id} w={stopWeight(stop, s)} still={still} onExplore={() => { const first = maze.stops.find(st => st.kind === 'encounter'); if (first) onJump(first); }} />;
           case 'about': return <About key={stop.id} w={stopWeight(stop, s)} />;
           case 'exit': return <Exit key={stop.id} w={stopWeight(stop, s)} />;
           case 'encounter': {
@@ -133,6 +140,12 @@ export default function MazeOverlays({ maze, s, still, onJump, onToggleMotion }:
           Motion: {still ? 'off' : 'on'}
         </button>
       </div>
+
+      <nav className="mz-quick-links mz-plate" aria-label="Portfolio">
+        <Link to="/cv?section=games">Projects</Link>
+        <Link to="/cv">CV</Link>
+        <a href={`mailto:${personalInfo.email}`}>Contact</a>
+      </nav>
 
       <nav className="mz-box mz-route" aria-label="Rooms">
         {maze.stops.map(stop => (

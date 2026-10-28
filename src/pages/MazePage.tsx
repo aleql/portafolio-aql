@@ -72,7 +72,6 @@ export default function MazePage() {
 
   return (
     <div className={`mz-root${still ? ' mz-still' : ''}`}>
-      <a className="mz-skip mz-plate" href="#/cv">Skip the maze</a>
       <div className="mz-canvas" aria-hidden>
         <Canvas
           dpr={dpr}

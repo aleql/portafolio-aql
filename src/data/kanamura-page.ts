@@ -10,6 +10,14 @@ export const kanamuraPage: GamePage = {
   slug: 'kanamura',
   title: 'Kanamura',
   pitch: 'A mobile game for learning hiragana. As a technical design intern I built the systems that connect learning a kana, remembering it and using it in play.',
+  summary: {
+    problem: 'Connect drawing practice, review scheduling, and dependable progress in an existing mobile learning game.',
+    contribution: 'FSRS-6 in C#, Training review sessions, checkpointed saves, a vocabulary selector, and two event prototypes.',
+    decision: 'Separate the memory algorithm from session rules and Unity presentation; validate the port against reference review histories.',
+    result: '12,580 real reviews replayed with zero divergence, a checkpointed progress model, and a catalog of 651 drawable words.',
+    scope: 'Technical validation and content-audit results. Adventure and combat remained design proposals; the two events were prototypes. Learning and retention gains were not measured.',
+    media: { src: img('biwa-wireframe.png'), caption: 'My Biwa Hōshi event wireframe: a recognition exercise configured through a validated content brief. Original design document, in Spanish.' },
+  },
   status: 'Internship · Aug–Sep 2026',
   tags: ['Mobile', 'Learning game', 'Unity 6', 'C#', 'Spaced repetition', 'Systems design'],
   facts: [
@@ -40,14 +48,10 @@ export const kanamuraPage: GamePage = {
   },
   myWorkIntro: 'My job as technical designer was to turn learning and progression rules into behaviour the team could configure, test and integrate: research alternatives, write the code, define the data, draw wireframes, and revise decisions when implementation exposed problems.',
   myWork: [
-    'A port of the FSRS-6 spaced-repetition scheduler to C#, validated against the reference implementation',
-    'Training, a review mode that picks the cards a player is most likely to forget',
-    'A new player progress model with atomic saves, checkpoints, schema versioning and analytics events',
-    'A fix to the anonymous-account cleanup function, which could have flagged accounts with progress for deletion',
-    'Adventure, combat, boss and modifier designs, documented with rules, flows and wireframes',
-    'The card and building gallery: browsing, detail views, rotation and zoom',
-    'A vocabulary audit, catalog and selector that only offer words the player can already draw',
-    'Prototypes of two adventure events, Biwa Hōshi and the Calligrapher, driven by data briefs',
+    'Review: ported FSRS-6 to pure C# and built Training sessions around the cards a player is most likely to forget.',
+    'Progress: atomic saves, checkpoints, schema versioning, analytics, and a fix to anonymous-account cleanup.',
+    'Content: card and building galleries, a vocabulary audit, and a selector filtered by the kana a player can draw.',
+    'Design and prototyping: adventure rules and wireframes, plus data-driven prototypes of Biwa Hōshi and the Calligrapher.',
   ],
   output: 'Systems with explicit rules: a scheduler checked against a reference, review sessions with defined criteria, progress saved by checkpoints, content filtered per player and events built from data.',
   quote: {

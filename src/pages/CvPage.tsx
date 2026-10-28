@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import GameplayPreview from '../components/GameplayPreview';
 import {
   personalInfo, professionalSummary, coreStrengths, stats, projects, experiences, skills, education, researchRoles,
-  teaching, type Project,
+  teaching, FEATURED_SLUGS, portfolioHeadline, projectEvidence, researchLinks, sourceExamples, type Project,
 } from '../data/portfolio';
 import { GAME_SLUGS } from '../data/games';
 import { useClayBody } from '../components/clay/useClayBody';
@@ -9,14 +11,18 @@ import '../styles/maze.css';
 import '../styles/clay-pages.css';
 import '../styles/cv.css';
 
-const CV_URL = 'https://raw.githubusercontent.com/aleql/portafolio-aql/main/public/cv.pdf';
+const CV_URL = `${import.meta.env.BASE_URL}cv.pdf`;
 
 const SECTIONS = [
-  { id: 'games', label: 'Games' },
+  { id: 'games', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
 ];
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 
 const isGameRole = (role: string) => /game/i.test(role);
 
@@ -31,6 +37,7 @@ function SectionTitle({ n, title, id }: { n: string; title: string; id: string }
 }
 
 function GameCard({ p, featured }: { p: Project; featured?: boolean }) {
+  const evidence = projectEvidence[p.slug];
   return (
     <article className={`mz-box cv-game${featured ? ' cv-game-featured' : ''}`}>
       <Link to={`/game/${p.slug}`} className="cv-game-media" aria-label={`${p.title} case study`}>
@@ -40,10 +47,11 @@ function GameCard({ p, featured }: { p: Project; featured?: boolean }) {
       <div className="cv-game-body">
         <div className="cv-game-engine">{p.technologies[0]}</div>
         <h3><Link to={`/game/${p.slug}`}>{p.title}</Link></h3>
-        <div className="cv-game-sub">{p.subtitle}</div>
+        <div className="cv-game-sub">{featured && evidence ? evidence.focus : p.subtitle}</div>
         {featured && <p>{p.description}</p>}
+        {featured && evidence && <p className="cv-game-proof">{evidence.result}</p>}
         <div className="cv-chips">
-          {p.role.map(r => <span key={r} className="cv-chip cv-chip-gold">{r}</span>)}
+          {p.role.slice(0, 2).map(r => <span key={r} className="cv-chip cv-chip-gold">{r}</span>)}
         </div>
         <div className="cv-game-links">
           <Link to={`/game/${p.slug}`} className="cv-link">Case study →</Link>
@@ -56,68 +64,58 @@ function GameCard({ p, featured }: { p: Project; featured?: boolean }) {
 
 export default function CvPage() {
   useClayBody();
+  const location = useLocation();
+  useEffect(() => {
+    const section = new URLSearchParams(location.search).get('section');
+    const frame = requestAnimationFrame(() => {
+      if (section) document.getElementById(section)?.scrollIntoView();
+      else window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.search]);
   const games = GAME_SLUGS.map(s => projects.find(p => p.slug === s)).filter((p): p is Project => p !== undefined);
-  const [featuredA, featuredB, ...moreGames] = games;
+  const featuredGames = FEATURED_SLUGS.map(s => games.find(p => p.slug === s)).filter((p): p is Project => p !== undefined);
+  const moreGames = games.filter(p => !FEATURED_SLUGS.includes(p.slug));
   const other = projects.filter(p => !p.hidden && !GAME_SLUGS.includes(p.slug));
   const msc = education[0];
 
   return (
     <div className="cp-root cv">
       <nav className="mz-box cv-nav" aria-label="CV">
-        <button type="button" className="cv-nav-name" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>AQL</button>
+        <Link to="/cv" className="cv-nav-name" aria-label="Alejandro Quijada Leyton, overview" onClick={() => window.scrollTo(0, 0)}>AQL</Link>
         <div className="cv-nav-links">
-          {SECTIONS.map(s => <a key={s.id} href={`#/cv`} onClick={e => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth' }); }}>{s.label}</a>)}
+          {SECTIONS.map(s => <a key={s.id} href={`#/cv?section=${s.id}`} onClick={e => { e.preventDefault(); scrollToSection(s.id); }}>{s.label}</a>)}
         </div>
         <div className="cv-nav-actions">
-          <button type="button" className="cv-btn cv-btn-ghost" onClick={() => window.print()}>Print / PDF</button>
-          <a href={CV_URL} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-ghost">Download CV</a>
-          <Link to="/" className="cv-btn cv-btn-gold">Enter the maze</Link>
+          <a href={`mailto:${personalInfo.email}`} className="cv-btn cv-btn-ghost">Contact</a>
+          <a href={CV_URL} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-gold">CV ↓</a>
+          <Link to="/" className="cv-btn cv-btn-ghost cv-nav-maze">Maze ↗</Link>
         </div>
       </nav>
 
       <header className="cv-hero">
         <div className="cv-hero-main">
-          <div className="mz-plate cv-status"><span className="cv-dot" aria-hidden /> Open to gameplay programming, game design and level design roles</div>
+          <div className="cv-status"><span className="cv-dot" aria-hidden /> Open to gameplay programming and technical design roles</div>
           <h1 className="cv-name">{personalInfo.name}</h1>
-          <p className="cv-roles">{personalInfo.titles.join(' · ')}</p>
+          <p className="cv-role-label">{personalInfo.title} · Unity / C# · Unreal / C++</p>
+          <p className="cv-roles">{portfolioHeadline}</p>
           <p className="cv-summary">{professionalSummary}</p>
           <div className="cv-actions">
-            <a href={`mailto:${personalInfo.email}`} className="cv-btn cv-btn-gold">Email me</a>
-            <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="cv-btn">LinkedIn</a>
-            <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="cv-btn">GitHub</a>
+            <a href="#/cv?section=games" onClick={e => { e.preventDefault(); scrollToSection('games'); }} className="cv-btn cv-btn-gold">View projects ↓</a>
+            <a href={`mailto:${personalInfo.email}`} className="cv-btn">Email me</a>
           </div>
         </div>
-
-        <aside className="mz-box cv-sheet" aria-label="Summary">
-          <div className="mz-speaker">Character sheet</div>
-          <dl className="cv-sheet-facts">
-            <div><dt>Class</dt><dd>{personalInfo.titles[0]}</dd></div>
-            <div><dt>Engines</dt><dd>Unity · Unreal Engine 5</dd></div>
-            {msc && <div><dt>Training</dt><dd>{msc.degree}</dd></div>}
-            <div><dt>Contact</dt><dd><a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a></dd></div>
-          </dl>
-          <div className="cv-stats">
-            {stats.map(s => (
-              <div key={s.label} className="cv-stat">
-                <span className="cv-stat-value">{s.value}</span>
-                <span className="cv-stat-label">{s.label}</span>
-              </div>
-            ))}
-          </div>
-          <div className="cv-sheet-sub">Core strengths</div>
-          <ul className="cv-strengths">
-            {coreStrengths.map(s => <li key={s}>{s}</li>)}
-          </ul>
-        </aside>
+        <GameplayPreview />
       </header>
 
       <main>
         <section className="cv-section" aria-labelledby="games">
-          <SectionTitle n="01" title="Games" id="games" />
+          <SectionTitle n="01" title="Selected projects" id="games" />
+          <p className="cv-section-intro">Three views of my work: gameplay architecture, technical design, and commercial production.</p>
           <div className="cv-featured">
-            {featuredA && <GameCard p={featuredA} featured />}
-            {featuredB && <GameCard p={featuredB} featured />}
+            {featuredGames.map(p => <GameCard key={p.slug} p={p} featured />)}
           </div>
+          <h3 className="cv-subhead">More games &amp; research</h3>
           <div className="cv-game-grid">
             {moreGames.map(p => <GameCard key={p.slug} p={p} />)}
           </div>
@@ -137,6 +135,51 @@ export default function CvPage() {
             </>
           )}
         </section>
+
+        <section className="cv-section cv-evidence" aria-labelledby="evidence">
+          <h2 id="evidence">Code &amp; research</h2>
+          <p className="cv-section-intro">Public source from this portfolio, alongside the research behind Eye-Search.</p>
+          <div className="cv-evidence-grid">
+            {sourceExamples.map(s => (
+              <article key={s.filename} className="cv-evidence-card">
+                <span className="cv-game-engine">Portfolio source · TypeScript</span>
+                <h3>{s.title}</h3><p>{s.description}</p>
+                <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(s.source)}`} download={s.filename} className="cv-link">Download source ↓</a>
+                <details className="cv-source"><summary>Read the code</summary><pre tabIndex={0} aria-label={`${s.title} source code`}><code>{s.source}</code></pre></details>
+              </article>
+            ))}
+            <article className="cv-evidence-card">
+              <span className="cv-game-engine">Eye-Search · HCI research</span>
+              <h3>Design informed by research</h3>
+              {researchLinks.map(l => <p key={l.href}><a href={l.href} target="_blank" rel="noopener noreferrer" className="cv-link">{l.label} ↗</a><small>{l.description}</small></p>)}
+            </article>
+          </div>
+        </section>
+
+        <details className="cv-section cv-background">
+          <summary>Background at a glance <span>Engines, training, and core strengths</span></summary>
+          <aside className="cv-sheet" aria-label="Summary">
+          <div className="mz-speaker">Character sheet</div>
+          <dl className="cv-sheet-facts">
+            <div><dt>Class</dt><dd>{personalInfo.titles[0]}</dd></div>
+            <div><dt>Engines</dt><dd>Unity · Unreal Engine 5</dd></div>
+            {msc && <div><dt>Training</dt><dd>{msc.degree}</dd></div>}
+            <div><dt>Contact</dt><dd><a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a></dd></div>
+          </dl>
+          <div className="cv-stats">
+            {stats.map(s => (
+              <div key={s.label} className="cv-stat">
+                <span className="cv-stat-value">{s.value}</span>
+                <span className="cv-stat-label">{s.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="cv-sheet-sub">Core strengths</div>
+          <ul className="cv-strengths">
+            {coreStrengths.map(s => <li key={s}>{s}</li>)}
+          </ul>
+          </aside>
+        </details>
 
         <section className="cv-section" aria-labelledby="experience">
           <SectionTitle n="02" title="Experience" id="experience" />
@@ -230,13 +273,16 @@ export default function CvPage() {
         </section>
       </main>
 
-      <footer className="mz-box cv-cta">
+      <footer id="contact" className="mz-box cv-cta">
         <div>
           <h2 className="cv-cta-title">Let's build something playable</h2>
           <p>Open to gameplay programming, game design and level design roles.</p>
         </div>
         <div className="cv-actions">
           <a href={`mailto:${personalInfo.email}`} className="cv-btn cv-btn-gold">Email me</a>
+          <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="cv-btn">LinkedIn</a>
+          <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="cv-btn">GitHub</a>
+          <button type="button" className="cv-btn" onClick={() => window.print()}>Print / PDF</button>
           <Link to="/" className="cv-btn">Enter the maze</Link>
         </div>
       </footer>

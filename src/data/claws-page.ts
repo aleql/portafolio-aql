@@ -11,6 +11,13 @@ export const clawsPage: GamePage = {
   slug: 'claws-cue-balls',
   title: 'Claws & Cue Balls',
   pitch: 'A billiards roguelike deckbuilder in a noir casino run by cats. Read the table, play cards that bend the physics, then make the shot.',
+  summary: {
+    problem: 'Make billiards execution, deckbuilding, and a campaign of handcrafted tables work as one playable loop.',
+    contribution: 'C++ gameplay architecture, card effects, trick-based scoring, level design, and content-authoring tools in a team of three.',
+    decision: 'Keep table geometry handcrafted and use data assets for cards, hazards, and tuning so designers can iterate in the editor.',
+    result: '56 tables designed and charted, a playable PC prototype, and a standalone demo exhibited at game fairs.',
+    media: clip('shot-sequence', 'Gameplay: card effects and trick scoring built on the billiards simulation.'),
+  },
   status: 'Playable demo · shown at the Guerrilla Game Festival',
   tags: ['PC', 'Roguelike deckbuilder', 'Billiards', 'Physics', 'Unreal Engine 5', 'Team of 3'],
   facts: [

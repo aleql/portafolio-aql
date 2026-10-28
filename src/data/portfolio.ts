@@ -1,4 +1,6 @@
 // Portfolio Data - Structured content from CV
+import mazeRouteSource from '../maze/route.ts?raw';
+import chartSource from '../components/game/KanamuraCharts.tsx?raw';
 
 export interface PersonalInfo {
   name: string;
@@ -76,7 +78,7 @@ export interface CodeSample {
 // Personal Information
 export const personalInfo: PersonalInfo = {
   name: "Alejandro Quijada Leyton",
-  title: "Gameplay Programmer | Unity/C# Developer | Game Systems Engineer",
+  title: "Gameplay Programmer",
   titles: [
     "Gameplay Programmer",
     "Unity/C# Developer",
@@ -90,7 +92,27 @@ export const personalInfo: PersonalInfo = {
 };
 
 // Professional Summary
-export const professionalSummary = "Gameplay programmer and computer science engineer currently completing a Master in Game Design and Development. I have production Unity/C# experience on shipped and live projects, including MMO RPG work, Unity WebGL therapeutic games, VR rehabilitation applications, and serious games. My strongest areas are gameplay systems, progression mechanics, player-facing UX, backend integration, and cross-platform delivery.";
+export const portfolioHeadline = "Building progression, combat, and player-facing systems in Unity and Unreal.";
+
+export const professionalSummary = "I build gameplay systems from design rules to playable features. My work spans a live MMO, learning and rehabilitation games, and an Unreal billiards roguelike. A background in backend engineering and HCI research shapes how I build, test, and evaluate those systems.";
+
+export const FEATURED_SLUGS = ['claws-cue-balls', 'kanamura', 'bit-heroes-quest'];
+
+export const projectEvidence: Record<string, { focus: string; result: string }> = {
+  'claws-cue-balls': { focus: 'C++ gameplay architecture and level design', result: '56 tables designed and charted · playable exhibition demo' },
+  kanamura: { focus: 'Technical design and dependable player progression', result: '12,580 reviews replayed against the reference with zero divergence' },
+  'bit-heroes-quest': { focus: 'Commercial Unity production and live services', result: 'Gameplay, backend integration, and build delivery across five platforms' },
+};
+
+export const researchLinks = [
+  { label: 'Eye-Search research thesis (PDF)', href: 'https://repositorio.uchile.cl/bitstream/handle/2250/188024/Gamification-mechanisms-to-improve-patient-adherence-in-web-based-hemianopia-theraphy.pdf?sequence=1&isAllowed=y', description: 'Gamification mechanisms to improve patient adherence in web-based hemianopia therapy · University of Chile, 2022.' },
+  { label: 'UCL research profile', href: 'https://www.ucl.ac.uk/brain-sciences/icn/research/research-groups/neurotherapeutics', description: 'Independent context for my contribution to the Eye-Search redesign and research.' },
+];
+
+export const sourceExamples = [
+  { title: 'Route-driven 3D maze', description: 'TypeScript route generation keeps the camera path and carved corridors in sync. Source from this portfolio.', filename: 'maze-route.ts', source: mazeRouteSource },
+  { title: 'Kanamura audit charts', description: 'Accessible SVG charts presenting the vocabulary audit and minigame difficulty ramp. Case-study presentation code.', filename: 'KanamuraCharts.tsx', source: chartSource },
+];
 
 // Hero statistics
 export const stats: Stat[] = [

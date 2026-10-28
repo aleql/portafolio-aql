@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { projects } from '../data/portfolio';
+import { personalInfo, projects } from '../data/portfolio';
 import { GAME_SLUGS, getGamePage, type ChartId, type Diagram, type GameStep, type Media } from '../data/games';
 import { IntensityChart, SlotsDiagram, WinRateChart } from '../components/game/BalanceCharts';
 import { BiwaRamp, VocabChart } from '../components/game/KanamuraCharts';
@@ -42,7 +42,7 @@ function useScrollSpy(ids: string[]) {
       let cur = ids[0];
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) cur = id;
+        if (el && el.getClientRects().length > 0 && el.getBoundingClientRect().top <= line) cur = id;
       }
       setActive(cur);
     };
@@ -322,12 +322,13 @@ export default function GamePage() {
   const [still] = useState(prefersStill);
   const [lightbox, setLightbox] = useState<Media | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const closePlay = useCallback(() => setPlaying(false), []);
   const open = useCallback((m: Media) => setLightbox(m), []);
   const close = useCallback(() => setLightbox(null), []);
   useClayBody();
 
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [slug]);
+  useEffect(() => { window.scrollTo({ top: 0 }); setDetailsOpen(false); }, [slug]);
 
   const g = project ? getGamePage(project) : null;
 
@@ -350,7 +351,7 @@ export default function GamePage() {
   }, [g]);
   const ids = useMemo(() => chapters.map(c => c.id), [chapters]);
   const active = useScrollSpy(ids);
-  useReveal(slug, still);
+  useReveal(`${slug}-${detailsOpen}`, still);
 
   if (!project || !g) {
     return (
@@ -372,7 +373,10 @@ export default function GamePage() {
   const num = (id: string) => String(ids.indexOf(id) + 1).padStart(2, '0');
   const go = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    const target = document.getElementById(id);
+    const disclosure = target?.closest('details');
+    if (disclosure) { disclosure.open = true; setDetailsOpen(true); }
+    requestAnimationFrame(() => target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }));
   };
   const featured = g.systems?.filter(s => s.media) ?? [];
   const plain = g.systems?.filter(s => !s.media) ?? [];
@@ -391,8 +395,8 @@ export default function GamePage() {
               : g.hero && <img src={g.hero.src} alt="" />}
         </div>
         <div className="g-wrap g-hero-top">
-          <Link to="/" className="g-ghost">← Maze</Link>
-          <Link to="/cv" className="g-ghost">CV view</Link>
+          <Link to="/cv?section=games" className="g-ghost">← Projects</Link>
+          <nav className="g-top-links" aria-label="Portfolio"><Link to="/" className="g-ghost">Maze</Link><Link to="/cv" className="g-ghost">CV</Link><a href={`mailto:${personalInfo.email}`} className="g-ghost">Contact</a></nav>
         </div>
         <div className="g-wrap g-hero-body">
           <div className="g-hero-copy">
@@ -448,7 +452,19 @@ export default function GamePage() {
         {/* ===== Overview ===== */}
         <section id="overview" className="g-section" aria-labelledby="overview-title">
           <div className="g-wrap">
-            <Head id="overview" n={num('overview')} kicker="Overview" title="The game" />
+            <Head id="overview" n={num('overview')} kicker="Overview" title={g.summary ? 'The work at a glance' : 'The game'} />
+            {g.summary ? (
+              <>
+                <div className="g-summary-grid">
+                  {([
+                    ['The problem', g.summary.problem], ['My responsibility', g.summary.contribution],
+                    ['Key decision', g.summary.decision], ['The result', g.summary.result],
+                  ] as const).map(([label, body]) => <article key={label} className="g-summary-item"><h3>{label}</h3><p>{body}</p></article>)}
+                </div>
+                {g.summary.scope && <p className="g-summary-scope">{g.summary.scope}</p>}
+                {g.summary.media && <Shot media={g.summary.media} alt={`${g.title}: my work`} onOpen={open} className="g-summary-media" />}
+              </>
+            ) : <>
             {g.numbers && <Numbers items={g.numbers} still={still} />}
             <div className="g-bento">
               <article className="g-card g-bento-concept rv">
@@ -469,6 +485,7 @@ export default function GamePage() {
                 </article>
               )}
             </div>
+            </>}
 
             {g.demo && (
               <div className="g-card g-demo rv">
@@ -527,6 +544,8 @@ export default function GamePage() {
           </section>
         )}
 
+        <details className="g-deep-dive" open={detailsOpen} onToggle={e => setDetailsOpen(e.currentTarget.open)}>
+          <summary className="g-wrap"><span>Explore the full case study</span><small>Design decisions, systems, development, and supporting evidence</small></summary>
         {g.quote && (
           <section className="g-quote rv" aria-label="Key design insight">
             <div className="g-wrap">
@@ -791,6 +810,8 @@ export default function GamePage() {
           </section>
         ))}
 
+        </details>
+
         {/* ===== Gallery ===== */}
         {g.gallery && g.gallery.length > 0 && (
           <section id="gallery" className="g-section" aria-labelledby="gallery-title">
@@ -815,7 +836,7 @@ export default function GamePage() {
         )}
         <div className="g-end-links">
           <Link to="/" className="g-btn">← Back to the maze</Link>
-          <Link to="/cv" className="g-btn">CV view</Link>
+          <Link to="/cv?section=games" className="g-btn">All projects</Link>
         </div>
       </footer>
 
