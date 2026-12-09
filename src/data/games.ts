@@ -8,6 +8,7 @@
 import type { Project } from './portfolio';
 import { clawsPage } from './claws-page';
 import { kanamuraPage } from './kanamura-page';
+import { eyeSearchPage } from './eye-search-page';
 
 export interface GameStep {
   title: string;
@@ -61,7 +62,7 @@ export interface Milestone {
 }
 
 // Charts drawn by components in src/components/game (data-specific).
-export type ChartId = 'intensity' | 'winrate' | 'slots' | 'vocab' | 'biwa';
+export type ChartId = 'intensity' | 'winrate' | 'slots' | 'vocab' | 'biwa' | 'es-reaction' | 'es-days';
 
 export interface GamePage {
   slug: string;
@@ -77,7 +78,7 @@ export interface GamePage {
   heroClip?: string;                             // looping gameplay behind the hero (backdrop is its poster)
   embed?: { src: string; label: string; note?: string };   // browser build played in an overlay
   demo?: { title: string; items: string[] };     // what the playable build contains
-  beats?: { title: string; intro?: string; items: MediaItem[] };   // one turn in three captioned beats
+  beats?: { nav?: string; title: string; intro?: string; items: MediaItem[] };   // one turn in three captioned beats; nav: chapter-bar label
   cards?: { title: string; intro: string; items: MediaItem[]; credit?: string };
   glance?: { title: string; body: string }[];    // "at a glance" cards
   pillars?: string[];                            // design pillars
@@ -109,7 +110,7 @@ export interface GamePage {
     diagrams?: Diagram[];
     charts?: ChartId[];
   };
-  balance?: { title?: string; kicker?: string; intro: string[]; charts: ChartId[]; stats?: { value: string; label: string }[] };
+  balance?: { nav?: string; title?: string; kicker?: string; intro: string[]; charts: ChartId[]; stats?: { value: string; label: string }[] };
   systemsIntro?: string;
   systems?: GameSystem[];
   history?: { title?: string; intro?: string; milestones: Milestone[]; stats?: { value: string; label: string }[] };
@@ -262,89 +263,7 @@ export const gamePages: Record<string, GamePage> = {
     credits: 'Team, as credited on itch.io: Alejandro Quijada L., Valentina Liberona Z., Axel Castorena R.',
   },
 
-  'eye-search': {
-    slug: 'eye-search',
-    title: 'Eye-Search',
-    pitch: 'A free, self-guided web therapy for hemianopia that uses game design to keep patients practising for weeks.',
-    status: 'Live · free and open-source',
-    tags: ['Web', 'Unity WebGL', 'Serious game', 'Therapy', 'HCI research'],
-    facts: [
-      { label: 'ENGINE', value: 'Unity WebGL · Node.js · AWS' },
-      { label: 'CONTEXT', value: 'UCL × University of Chile research collaboration' },
-      { label: 'PLATFORM', value: 'Web browser' },
-      { label: 'MY ROLE', value: 'Gameplay Systems · Full-Stack · UX Research' },
-    ],
-    links: [
-      { label: 'PLAY', href: 'https://eye-search.co.uk/' },
-      { label: 'RESEARCH THESIS', href: 'https://repositorio.uchile.cl/bitstream/handle/2250/188024/Gamification-mechanisms-to-improve-patient-adherence-in-web-based-hemianopia-theraphy.pdf?sequence=1&isAllowed=y' },
-    ],
-    hero: { src: img('eye-search/gallery-2.png') },
-    glance: [
-      { title: 'Core idea', body: 'Visual search training that patients want to come back to: daily tasks, rewards and a companion turn therapy into a habit.' },
-      { title: 'Players', body: 'People with hemianopia after a stroke, brain injury or tumour, practising at home without a clinician present.' },
-      { title: 'Status', body: 'Live at eye-search.co.uk, free and open-source worldwide.' },
-    ],
-    about: {
-      concept: 'Eye-Search supports patients with hemianopia, a loss of part of the visual field caused by damage to the brain\'s visual processing areas. It trains compensatory search strategies to improve speed and accuracy in everyday tasks. The therapy does not restore lost vision; it helps patients make better use of the vision they have through structured practice.',
-      context: 'Developed with Alex Leff\'s team at the UCL Institute of Cognitive Neuroscience in collaboration with the University of Chile. I led the HCI research and the complete redesign of the gamified experience.',
-    },
-    myWorkIntro: 'I led the redesign of the gamified experience and its technical rebuild, and ran the studies that evaluated it.',
-    quote: { text: 'The hardest problem in web therapy is coming back tomorrow.', note: 'The redesign treated motivation as a design problem, not decoration.' },
-    myWork: [
-      'Progression systems, daily task rewards, unlockables and engagement loops',
-      'An NPC companion mechanic to support social relatedness and motivation',
-      'Migration of the legacy Flash therapy to Unity WebGL with cloud-backed services',
-      'User studies and quantitative analysis of engagement and therapeutic metrics',
-      'Close work with clinical researchers to keep mechanics aligned with rehabilitation goals',
-    ],
-    output: 'A live, open-source web therapy, and published HCI research on gamification for hemianopia therapy.',
-    design: {
-      intro: [
-        'The hardest problem in web-based therapy is adherence: patients practise alone, and the exercises are repetitive by nature. The redesign treated motivation as a design problem rather than decoration.',
-        'Daily tasks give each session a clear goal and an in-game reward. An NPC companion adds social relatedness. Spaced practice supports motor-skill learning and long-term retention.',
-      ],
-      coreLoop: [
-        { title: 'Daily task', detail: 'A clear goal for today\'s session' },
-        { title: 'Practise', detail: 'Visual search exercises' },
-        { title: 'Reward', detail: 'In-game items and progress' },
-        { title: 'Return', detail: 'Come back tomorrow' },
-      ],
-    },
-    systems: [
-      {
-        title: 'Daily tasks and rewards',
-        body: 'Each day sets a small number of tasks with in-game rewards, combining intrinsic and extrinsic motivation.',
-        steps: ['New day', 'Daily tasks', 'Practise', 'Reward', 'Unlock'],
-        focus: 'Progression state, reward unlocks, persistence across sessions.',
-      },
-      {
-        title: 'NPC companion',
-        body: 'A companion character that accompanies the patient through therapy, adding social relatedness to solo practice.',
-        steps: ['Session starts', 'Companion greets', 'Reacts to progress'],
-        focus: 'Motivation design grounded in self-determination theory.',
-      },
-      {
-        title: 'Spaced practice',
-        body: 'Sessions are paced over days to support motor-skill learning and long-term retention.',
-        steps: ['Practise', 'Rest', 'Practise again'],
-        focus: 'Session pacing, scheduling, retention.',
-      },
-      {
-        title: 'Unity WebGL rebuild',
-        body: 'The legacy Flash therapy was rebuilt in Unity WebGL with cloud-backed services for performance and scalability.',
-        steps: ['Flash therapy', 'Unity WebGL client', 'Cloud backend'],
-        focus: 'WebGL builds, Node.js and AWS services, data collection for research.',
-      },
-    ],
-    sections: [
-      { heading: 'Research', body: 'The project produced a study on gamification mechanisms for improving adherence in web-based hemianopia therapy. User studies and quantitative analysis evaluated engagement and therapeutic outcomes over extended therapy periods.' },
-    ],
-    gallery: [
-      { src: img('eye-search/gallery-1.png') },
-      { src: img('eye-search/gallery-2.png') },
-      { src: img('eye-search/gallery-3.png') },
-    ],
-  },
+  'eye-search': eyeSearchPage,
 
   coaniquem: {
     slug: 'coaniquem',

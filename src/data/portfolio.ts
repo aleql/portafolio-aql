@@ -105,7 +105,7 @@ export const projectEvidence: Record<string, { focus: string; result: string }> 
 };
 
 export const researchLinks = [
-  { label: 'Eye-Search research thesis (PDF)', href: 'https://repositorio.uchile.cl/bitstream/handle/2250/188024/Gamification-mechanisms-to-improve-patient-adherence-in-web-based-hemianopia-theraphy.pdf?sequence=1&isAllowed=y', description: 'Gamification mechanisms to improve patient adherence in web-based hemianopia therapy · University of Chile, 2022.' },
+  { label: 'Eye-Search research thesis (PDF)', href: 'https://repositorio.uchile.cl/bitstream/handle/2250/188024/Gamification-mechanisms-to-improve-patient-adherence-in-web-based-hemianopia-theraphy.pdf?sequence=1&isAllowed=y', description: 'Gamification mechanisms to improve patient adherence in web-based hemianopia therapy · University of Chile, 2022, with UCL. MDA design, Unity WebGL architecture and a mixed-methods study with patients.' },
   { label: 'UCL research profile', href: 'https://www.ucl.ac.uk/brain-sciences/icn/research/research-groups/neurotherapeutics', description: 'Independent context for my contribution to the Eye-Search redesign and research.' },
 ];
 
@@ -212,13 +212,14 @@ export const experiences: Experience[] = [
     period: "Jan 2020 - Aug 2023",
     location: "London, United Kingdom",
     description: [
-      "Full-Stack and Game Developer on Alex Leff's team, contributing to therapeutic applications including Eye-Search, ReadRight, and iTalk",
-      "Led Human-Computer Interaction research and the complete redesign of Eye-Search, a gamified, open-source, self-guided web-based therapy for hemianopia",
-      "Implemented progression systems, daily reward loops, NPC companion mechanics, and engagement systems for long-term adherence",
-      "Conducted user studies and quantitative data analysis to evaluate engagement metrics and therapeutic outcomes",
-      "Modernized legacy Flash-based systems and migrated applications to Unity WebGL, integrating cloud-based backends to improve performance and scalability"
+      "Rebuilt Eye-Search, UCL's free web therapy for hemianopia, from Adobe Flash to Unity WebGL, and redesigned it around daily goals, an NPC companion and three themed versions of the training game",
+      "Evaluated the relaunch with patients: over three months, reaction time on the blind side improved 44% across assessments, against 24% reported for the original version (small-sample study)",
+      "Ported the four clinical assessments to UCL's specification, with unit and runtime tests and an acceptance test by Prof. Alex Leff",
+      "Built the client systems (goal scheduler, rewards, companion dialogue and animation, event-driven feedback, WebGL request queue) and the Node.js, MySQL and Google Sign-In backend",
+      "Ran interviews, a think-aloud usability test and a mixed-methods evaluation with log statistics and thematic analysis; the work became my MSc thesis",
+      "On Alex Leff's team, also worked on ReadRight and iTalk, migrating legacy Flash applications to Unity WebGL with cloud-backed services"
     ],
-    technologies: ["Python", "Unity WebGL", "Node.js", "MySQL", "AWS (EC2, DynamoDB, Lambda, S3)", "SAS", "R"],
+    technologies: ["Unity WebGL", "C#", "Node.js", "MySQL", "Python", "AWS (EC2, DynamoDB, Lambda, S3)", "SAS", "R"],
     link: "https://eye-search.co.uk/"
   },
   {
@@ -315,29 +316,29 @@ export const projects: Project[] = [
   {
     title: "Eye-Search",
     slug: "eye-search",
-    subtitle: "Unity WebGL Gamified Therapy",
-    description: "Open, self-guided Unity WebGL therapy for hemianopia with progression systems, daily rewards, NPC companion mechanics, engagement loops, and clinical research evaluation.",
-    fullDescription: "Eye-Search is a web-based therapeutic intervention developed through a research collaboration between University College London and the University of Chile. I led the redesign and technical development of the gamified experience, combining rehabilitation tasks with player motivation systems to improve adherence and long-term engagement.",
+    subtitle: "Gamified Web Therapy for Hemianopia · UCL",
+    description: "UCL's free web therapy for hemianopia, rebuilt from Flash in Unity WebGL and redesigned around daily goals, a companion character and three themed training games, then evaluated with patients.",
+    fullDescription: "Eye-Search trains patients with hemianopia to scan into their blind side. As my MSc thesis in a UCL and University of Chile collaboration, I rebuilt it from Flash in Unity WebGL, redesigned it around daily goals and an NPC companion, built the backend, and evaluated the relaunch with patients over three months.",
     details: [
-      "Implemented progression systems, daily task rewards, unlockables, and engagement loops",
-      "Designed an NPC companion mechanic to support social relatedness and motivation",
-      "Migrated legacy Flash-based therapy into Unity WebGL and integrated cloud-backed services",
-      "Conducted user studies and quantitative analysis of engagement and therapeutic metrics",
-      "Worked with clinical researchers to keep game mechanics aligned with rehabilitation goals"
+      "Ported four clinical assessments and the training game from Flash to Unity WebGL, accepted by UCL's clinical lead",
+      "Designed daily and weekly goals, an NPC companion, cosmetic rewards and three themed games with a 16-stage ramp",
+      "Built a WebGL request queue, server-side saves, session logging and a Node.js and MySQL backend",
+      "Ran a think-aloud usability test and a three-month mixed-methods evaluation with patients",
+      "Blind-side reaction time improved 44% across assessments, against 24% for the original version"
     ],
-    role: ["Gameplay Systems Developer", "Full-Stack Developer", "UX Researcher"],
-    technologies: ["Unity WebGL", "C#", "Node.js", "MySQL", "AWS", "React"],
+    role: ["Game & UX Designer", "Gameplay & Backend Developer", "UX Researcher"],
+    technologies: ["Unity WebGL", "C#", "Node.js", "MySQL", "Google Sign-In"],
     liveUrl: "https://eye-search.co.uk/",
     featured: true,
     images: [
-      "/portafolio-aql/projects/eye-search/gallery-1.png",
-      "/portafolio-aql/projects/eye-search/gallery-2.png",
-      "/portafolio-aql/projects/eye-search/gallery-3.png"
+      "/portafolio-aql/projects/eye-search/goals-board.jpg",
+      "/portafolio-aql/projects/eye-search/vs-ufo.jpg",
+      "/portafolio-aql/projects/eye-search/vs-billiard.jpg"
     ],
     highlights: [
-      "Playable live therapeutic game application",
-      "Published HCI research on therapeutic gamification",
-      "Complete redesign focused on adherence, retention, and usability"
+      "Rebuilt from Flash to Unity WebGL and relaunched",
+      "Blind-side reaction time 44% faster across assessments",
+      "MSc thesis with design guidelines for gamified therapy"
     ],
     duration: "2020 - 2023"
   },
@@ -631,7 +632,7 @@ export const education: Education[] = [
     institution: "University of Chile",
     period: "2022",
     honors: "Graduated with highest honors",
-    description: "Program focused on Human-Computer Interaction (HCI), user experience (UX), and gamification, with emphasis on the design and evaluation of interactive systems in applied contexts.",
+    description: "Program focused on Human-Computer Interaction (HCI), user experience (UX), and gamification, with emphasis on the design and evaluation of interactive systems in applied contexts. Thesis, with UCL: Gamification mechanisms to improve patient adherence in web-based hemianopia therapy.",
     focus: [
       "Human-Computer Interaction theory, usability, and user-centered design",
       "UX evaluation methods, including user studies, quantitative metrics, and qualitative analysis",

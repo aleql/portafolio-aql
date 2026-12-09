@@ -4,6 +4,7 @@ import { personalInfo, projects } from '../data/portfolio';
 import { GAME_SLUGS, getGamePage, type ChartId, type Diagram, type GameStep, type Media } from '../data/games';
 import { IntensityChart, SlotsDiagram, WinRateChart } from '../components/game/BalanceCharts';
 import { BiwaRamp, VocabChart } from '../components/game/KanamuraCharts';
+import { ActiveDaysChart, ReactionChart } from '../components/game/EyeSearchCharts';
 import { useClayBody } from '../components/clay/useClayBody';
 import '../styles/maze.css';
 import '../styles/cv.css';
@@ -290,7 +291,7 @@ function DiagramView({ d }: { d: Diagram }) {
 }
 
 function Chart({ id }: { id: ChartId }) {
-  const title = { intensity: 'Campaign intensity', winrate: 'Simulated win rate by run', slots: 'Master table plan', vocab: 'Content audit', biwa: 'Default difficulty ramp' }[id];
+  const title = { intensity: 'Campaign intensity', winrate: 'Simulated win rate by run', slots: 'Master table plan', vocab: 'Content audit', biwa: 'Default difficulty ramp', 'es-reaction': 'Crowded Desk reaction time', 'es-days': 'Patients active per therapy day' }[id];
   return (
     <div className="g-card g-panel rv">
       <div className="g-panel-title">{title}</div>
@@ -299,6 +300,8 @@ function Chart({ id }: { id: ChartId }) {
       {id === 'slots' && <SlotsDiagram />}
       {id === 'vocab' && <VocabChart />}
       {id === 'biwa' && <BiwaRamp />}
+      {id === 'es-reaction' && <ReactionChart />}
+      {id === 'es-days' && <ActiveDaysChart />}
     </div>
   );
 }
@@ -337,11 +340,11 @@ export default function GamePage() {
     return [
       { id: 'overview', label: 'Overview', on: true },
       { id: 'my-work', label: 'My work', on: g.myWork.length > 0 },
-      { id: 'turn', label: g.beats?.title.startsWith('One wave') ? 'A wave' : 'A turn', on: !!g.beats },
+      { id: 'turn', label: g.beats?.nav ?? (g.beats?.title.startsWith('One wave') ? 'A wave' : 'A turn'), on: !!g.beats },
       { id: 'design', label: 'Game design', on: !!g.design },
       { id: 'cards', label: 'Cards', on: !!g.cards },
       { id: 'levels', label: 'Level design', on: !!g.levels },
-      { id: 'balance', label: 'Balance', on: !!g.balance },
+      { id: 'balance', label: g.balance?.nav ?? 'Balance', on: !!g.balance },
       { id: 'systems', label: 'Systems', on: !!g.systems?.length },
       { id: 'development', label: 'Development', on: !!g.history },
       { id: 'public', label: 'In public', on: !!g.exhibited },
